@@ -67,6 +67,21 @@ h3.sec::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-g
 .acts .btn{flex:1;text-align:center;padding:8px;font-size:.85rem;border-radius:11px}
 .acts .claim{flex:2;background:var(--c);color:#111;border-color:var(--c);font-size:1rem;box-shadow:0 4px 0 var(--dk)}
 .acts .claim:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dk)}
+.qrrow{display:flex;gap:12px;align-items:flex-start}
+.qrin{background:#fff;padding:8px;border-radius:12px;flex:none;line-height:0;box-shadow:0 4px 0 var(--dk)}
+.qrcap{font-size:.78rem;color:var(--mut)}
+.steps{margin:0;padding-left:18px;font-size:.82rem;color:var(--mut)}
+.steps li{margin:2px 0}
+.badge.nw{background:#ff4d6d;color:#fff}
+.mys{display:flex;align-items:center;gap:16px;padding:16px;border-radius:20px;border:2px dashed var(--c);background:linear-gradient(120deg,color-mix(in srgb,var(--c) 22%,var(--card)),var(--card));overflow:hidden}
+.mys .q{flex:none;width:96px;height:96px;border-radius:24px;display:grid;place-items:center;font-family:"Lilita One",sans-serif;font-size:3.6rem;color:#111;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 45%,#fff),var(--c));box-shadow:0 6px 0 var(--dk),0 0 28px color-mix(in srgb,var(--c) 60%,transparent);animation:fl 2.4s ease-in-out infinite}
+.mys .r{flex:1;min-width:0}
+.mys h4{margin:0 0 2px;font-size:1.25rem}
+.win{overflow:hidden;margin:10px 0 6px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;gap:12px;width:max-content;animation:mq 14s linear infinite}
+.track .it{width:64px;height:64px;flex:none;border-radius:16px;background:var(--card2);border:2px solid var(--line);display:grid;place-items:center;font-size:2rem;overflow:hidden;filter:blur(1.5px) saturate(.8)}
+.track .it img{width:100%;height:100%;object-fit:cover}
+@keyframes mq{to{transform:translateX(-50%)}}
 .mini{display:flex;flex-wrap:wrap;gap:8px}
 .mini span{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;color:var(--mut);text-decoration:line-through}
 details{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
@@ -105,6 +120,9 @@ footer{text-align:center;color:var(--mut);font-size:.78rem;padding:30px 16px 40p
 
   <h3 class="sec">⏳ Récompenses limitées</h3>
   <div class="grid" id="limited"></div>
+
+  <h3 class="sec">🔮 Prochaine récompense</h3>
+  <div id="next"></div>
 
   <div id="cats"></div>
 
@@ -161,10 +179,30 @@ function card(r, big) {
   const th = el.querySelector(".thumb");
   if (r.img) { const i = document.createElement("img"); i.src = r.img; i.alt = ""; i.loading = "lazy"; th.appendChild(i); } else th.textContent = c.emoji;
   el.querySelector("h4").textContent = r.title;
-  el.querySelector(".meta").textContent = "Ajouté le " + r.added + " · " + c.label;
+  const perm = !r.expires && !r.limited;
+  el.querySelector(".meta").textContent = "Ajouté le " + r.added + " · " + c.label + (perm ? " · ♾ Permanent" : "");
+  const bd = (txt, cls) => { const b = document.createElement("span"); b.className = "badge " + (cls || ""); b.textContent = txt; el.querySelector("h4").after(b); };
+  if (r.tag) bd(r.tag);
+  if ((new Date() - new Date(r.added)) < 7 * 864e5) bd("NOUVEAU", "nw");
   if (r.example) { const b = document.createElement("span"); b.className = "badge ex"; b.textContent = "EXEMPLE"; el.querySelector("h4").after(b); }
   if (r.desc) { const d = el.querySelector(".desc"); d.hidden = false; d.textContent = r.desc; }
   if (r.expires) { const cd = el.querySelector(".cd"); cd.hidden = false; cd.dataset.exp = r.expires; }
+  if (r.qr || (r.steps && r.steps.length)) {
+    const row = document.createElement("div"); row.className = "qrrow";
+    if (r.qr && typeof QRCode !== "undefined") {
+      const q = document.createElement("div"); q.className = "qrin";
+      new QRCode(q, { text: r.url, width: 112, height: 112, correctLevel: QRCode.CorrectLevel.M });
+      const col = document.createElement("div");
+      col.append(q); const cap = document.createElement("div"); cap.className = "qrcap"; cap.style.marginTop = "6px"; cap.textContent = "Scanne pour ouvrir le Store"; col.append(cap);
+      row.append(col);
+    }
+    if (r.steps && r.steps.length) {
+      const ol = document.createElement("ol"); ol.className = "steps";
+      r.steps.forEach(s => { const li = document.createElement("li"); li.textContent = s; ol.append(li); });
+      row.append(ol);
+    }
+    el.querySelector(".acts").before(row);
+  }
   el.querySelector(".claim").href = r.url;
   el.querySelector(".qr").onclick = () => showQR(r);
   const mk = el.querySelector(".mk");
@@ -188,6 +226,8 @@ function render() {
   const lim = active.filter(r => r.limited).sort((a, b) => (parseDate(a.expires) || 9e15) - (parseDate(b.expires) || 9e15));
   $("limited").innerHTML = ""; lim.forEach(r => $("limited").appendChild(card(r, true)));
   if (!lim.length) $("limited").innerHTML = '<div class="empty">Aucune récompense limitée pour le moment.</div>';
+
+  mystery();
 
   $("cats").innerHTML = "";
   Object.entries(CATS).forEach(([k, c]) => {
@@ -227,6 +267,22 @@ SITE.socials.filter(s => s.url).forEach(s => {
   const a = document.createElement("a"); a.href = s.url; a.target = "_blank"; a.rel = "noopener";
   a.textContent = s.emoji + " " + s.name; $("soc").appendChild(a);
 });
+
+function mystery() {
+  const u = UPCOMING[game] || UPCOMING.default;
+  const box = $("next"); box.innerHTML = "";
+  const m = document.createElement("div"); m.className = "mys";
+  m.innerHTML = '<div class="q">?</div><div class="r"><h4></h4><div class="win"><div class="track"></div></div><div class="meta"></div></div>';
+  m.querySelector("h4").textContent = u.title;
+  m.querySelector(".meta").textContent = u.hint;
+  const tr = m.querySelector(".track");
+  [...u.slides, ...u.slides].forEach(s => {
+    const it = document.createElement("div"); it.className = "it";
+    if (s.img) { const i = document.createElement("img"); i.src = s.img; i.alt = ""; i.loading = "lazy"; it.append(i); } else it.textContent = s.emoji || "🎁";
+    tr.append(it);
+  });
+  box.append(m);
+}
 
 function tick() {
   document.querySelectorAll(".cd[data-exp]").forEach(el => {
