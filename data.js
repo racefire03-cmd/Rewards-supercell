@@ -3,7 +3,16 @@
 // ============================================================
 const SITE = {
   name: "Supercell Rewards",
-  repo: "TON-PSEUDO/TON-DEPOT"   // pour les boutons « Proposer » et « Signaler » (issues GitHub)
+  repo: "TON-PSEUDO/TON-DEPOT",  // pour les boutons « Proposer » et « Signaler » (issues GitHub)
+  // Tes réseaux : mets ton lien dans url (laisse "" pour masquer)
+  socials: [
+    { name: "YouTube",   emoji: "▶️", url: "" },
+    { name: "TikTok",    emoji: "🎵", url: "" },
+    { name: "Discord",   emoji: "💬", url: "" },
+    { name: "Instagram", emoji: "📸", url: "" },
+    { name: "X",         emoji: "🐦", url: "" },
+    { name: "Twitch",    emoji: "🟣", url: "" }
+  ]
 };
 
 const GAMES = {
