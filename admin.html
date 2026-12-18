@@ -22,6 +22,14 @@ a{color:#7cb0ff}
 <label><input id="lim" type="checkbox" style="width:auto"> Récompense limitée (mise en avant)</label>
 <button id="go">Générer la ligne</button>
 <pre id="out" hidden></pre><button id="cp" hidden>Copier</button>
+<hr style="border-color:#2c3562;margin:30px 0">
+<h2>📅 Récompense du jour (Store)</h2>
+<p>Génère la ligne à coller dans <code>DAILY</code> de <code>data.js</code> (remplace la ligne du même jeu).</p>
+<label>Jeu</label><select id="dg"></select>
+<label>Objet</label><select id="di"></select>
+<label>Texte affiché (ex : 50x Bling)</label><input id="dl">
+<button id="dgo">Générer</button>
+<pre id="dout" hidden></pre><button id="dcp" hidden>Copier</button>
 </main>
 <script src="data.js"></script>
 <script>
@@ -39,4 +47,13 @@ $("go").onclick=()=>{
   $("out").textContent="  "+JSON.stringify(o)+",";$("out").hidden=false;$("cp").hidden=false;
 };
 $("cp").onclick=()=>navigator.clipboard.writeText($("out").textContent).then(()=>$("cp").textContent="Copié ✓");
+Object.entries(GAMES).forEach(([k,g])=>$("dg").add(new Option(g.name,k)));
+Object.keys(ICONS).forEach(k=>$("di").add(new Option(k,k)));
+$("dgo").onclick=()=>{
+  if(!$("dl").value){alert("Écris le texte (ex : 50x Bling)");return}
+  const n=new Date(),t=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+  $("dout").textContent="  "+$("dg").value+": { icon:\""+$("di").value+"\", label:"+JSON.stringify($("dl").value.trim())+", date:\""+t+"\" },";
+  $("dout").hidden=false;$("dcp").hidden=false;
+};
+$("dcp").onclick=()=>navigator.clipboard.writeText($("dout").textContent).then(()=>$("dcp").textContent="Copié ✓");
 </script></body></html>
