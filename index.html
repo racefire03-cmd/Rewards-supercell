@@ -165,6 +165,14 @@ function countdown(r) {
   return (j ? j + "j " : "") + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
 
+function fillIcon(box, src, emoji) {
+  box.textContent = emoji;
+  if (!src) return;
+  const i = new Image(); i.alt = ""; i.loading = "lazy";
+  i.onload = () => { box.textContent = ""; box.appendChild(i); };
+  i.src = src;
+}
+
 function card(r, big) {
   const g = GAMES[r.game], c = CATS[r.cat] || CATS.autre, k = key(r), done = !!claimed[k];
   const el = document.createElement("div");
@@ -177,7 +185,7 @@ function card(r, big) {
     <div class="acts"><a class="btn claim" target="_blank" rel="noopener">Réclamer →</a>
       <button class="btn qr">QR</button><button class="btn mk"></button><a class="btn rp" target="_blank" rel="noopener">Signaler</a></div>`;
   const th = el.querySelector(".thumb");
-  if (r.img) { const i = document.createElement("img"); i.src = r.img; i.alt = ""; i.loading = "lazy"; th.appendChild(i); } else th.textContent = c.emoji;
+  const ic = ICONS[r.icon]; fillIcon(th, r.img || (ic && ic.src), (ic && ic.emoji) || c.emoji);
   el.querySelector("h4").textContent = r.title;
   const perm = !r.expires && !r.limited;
   el.querySelector(".meta").textContent = "Ajouté le " + r.added + " · " + c.label + (perm ? " · ♾ Permanent" : "");
@@ -278,7 +286,7 @@ function mystery() {
   const tr = m.querySelector(".track");
   [...u.slides, ...u.slides].forEach(s => {
     const it = document.createElement("div"); it.className = "it";
-    if (s.img) { const i = document.createElement("img"); i.src = s.img; i.alt = ""; i.loading = "lazy"; it.append(i); } else it.textContent = s.emoji || "🎁";
+    const ic = ICONS[s.icon]; fillIcon(it, s.img || (ic && ic.src), s.emoji || (ic && ic.emoji) || "🎁");
     tr.append(it);
   });
   box.append(m);
