@@ -114,3 +114,14 @@ const ICONS = {
   bling:       { src: "assets/bling.png",       emoji: "✨" },
   credits:     { src: "assets/credits.png",     emoji: "🎟️" }
 };
+
+// ============================================================
+//  RÉCOMPENSE DU JOUR (Supercell Store) — à mettre à jour chaque jour
+//  Le plus simple : admin.html → « Récompense du jour », copie la ligne ici.
+//  Si la date n'est pas celle d'aujourd'hui, la carte affiche à la place
+//  un défilement de toutes les icônes (récompense « à découvrir »).
+//  icon : clé de ICONS (coins, gems, powerpoints, starrdrop, chaosdrop, bling, credits)
+// ============================================================
+const DAILY = {
+  // brawlstars: { icon:"bling", label:"50x Bling", date:"2026-12-19" },
+};
