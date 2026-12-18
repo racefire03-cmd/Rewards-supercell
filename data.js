@@ -49,16 +49,25 @@ const CATS = {
 //  dans l'archive « Expirées ».
 // ============================================================
 const REWARDS = [
-  { game:"brawlstars", cat:"autre", limited:true, title:"Récompense quotidienne du Store",
+  { game:"brawlstars", cat:"autre", limited:true, qr:true, tag:"QUOTIDIEN", title:"Récompense quotidienne du Store",
     desc:"Ouvre le Supercell Store et réclame le cadeau du jour avec ton Supercell ID.",
     url:"https://store.supercell.com/brawlstars", added:"2026-12-18", expires:null },
-  { game:"clashroyale", cat:"autre", limited:true, title:"Cadeaux du Store Clash Royale",
+  { game:"brawlstars", cat:"ressources", limited:true, qr:true, tag:"MENSUEL", title:"10 Gemmes gratuites (chaque mois)",
+    desc:"Cadeau mensuel du Supercell Store : reviens chaque mois pour le réclamer.",
+    url:"https://store.supercell.com/brawlstars", added:"2026-12-19", expires:null },
+  { game:"brawlstars", cat:"ressources", limited:true, qr:true, tag:"BONUS STORE", title:"20 Gemmes — installe le Store",
+    desc:"Cadeau supplémentaire quand tu ajoutes le Store à ton écran d'accueil.",
+    steps:["Scanne le QR ou ouvre le Store, connecte-toi avec ton Supercell ID.",
+           "iPhone : Safari › Partager › Sur l'écran d'accueil. Android : Chrome › ⋮ › Ajouter à l'écran d'accueil.",
+           "Ouvre la nouvelle icône du Store et prends le cadeau."],
+    url:"https://store.supercell.com/brawlstars", added:"2026-12-19", expires:null },
+  { game:"clashroyale", cat:"autre", limited:true, qr:true, tag:"QUOTIDIEN", title:"Cadeaux du Store Clash Royale",
     desc:"Vérifie la section cadeaux gratuits du Store.",
     url:"https://store.supercell.com/clashroyale", added:"2026-12-18", expires:null },
-  { game:"clashofclans", cat:"autre", limited:true, title:"Cadeaux du Store Clash of Clans",
+  { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"QUOTIDIEN", title:"Cadeaux du Store Clash of Clans",
     desc:"Vérifie la section cadeaux gratuits du Store.",
     url:"https://store.supercell.com/clashofclans", added:"2026-12-18", expires:null },
-  { game:"hayday", cat:"autre", limited:true, title:"Cadeaux du Store Hay Day",
+  { game:"hayday", cat:"autre", limited:true, qr:true, tag:"QUOTIDIEN", title:"Cadeaux du Store Hay Day",
     desc:"Vérifie la section cadeaux gratuits du Store.",
     url:"https://store.supercell.com/hayday", added:"2026-12-18", expires:null },
 
@@ -77,3 +86,16 @@ const REWARDS = [
   { game:"brawlstars", cat:"pins", title:"Exemple de récompense expirée", example:true,
     url:"https://link.brawlstars.com/voucher/REMPLACE-MOI", added:"2026-11-01", expires:"2026-11-30 08:00" }
 ];
+
+// ============================================================
+//  PROCHAINES RÉCOMPENSES (carte mystère « ? » avec défilement)
+//  slides : { emoji:"💎" } ou { img:"https://…/image.png" }
+//  Clé = jeu, ou "default" pour tous les jeux sans entrée.
+// ============================================================
+const UPCOMING = {
+  default: {
+    title: "Prochaine récompense",
+    hint: "Un nouveau cadeau du Store arrive bientôt… reviens vérifier chaque jour !",
+    slides: [{emoji:"💎"},{emoji:"📦"},{emoji:"🎨"},{emoji:"😎"},{emoji:"🪙"},{emoji:"⚡"},{emoji:"🎁"},{emoji:"🖼️"}]
+  }
+};
