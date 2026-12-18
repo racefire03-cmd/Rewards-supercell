@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — ajouter une récompense</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0d1224;color:#eef1ff;margin:0;padding:16px}
+main{max-width:620px;margin:auto}
+label{display:block;margin:10px 0 4px;font-size:.85rem;color:#9ba3cc}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #2c3562;background:#171d38;color:#eef1ff;font-size:1rem}
+button{margin-top:14px;padding:11px 16px;border-radius:10px;border:0;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer}
+pre{background:#171d38;border:1px solid #2c3562;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all}
+a{color:#7cb0ff}
+</style></head><body><main>
+<h1>➕ Ajouter une récompense</h1>
+<p>Remplis le formulaire, copie la ligne générée et colle-la dans la liste <code>REWARDS</code> de <code>data.js</code> (sur GitHub : ✏️ Edit, puis Commit).</p>
+<label>Jeu</label><select id="game"></select>
+<label>Catégorie</label><select id="cat"></select>
+<label>Titre</label><input id="title" placeholder="ex : 100x Coins">
+<label>Lien de la récompense</label><input id="url" placeholder="https://link.brawlstars.com/voucher/…">
+<label>Description (optionnel)</label><input id="desc">
+<label>Image (URL, optionnel)</label><input id="img">
+<label>Expiration (heure UTC, optionnel)</label><input id="exp" type="datetime-local">
+<label><input id="lim" type="checkbox" style="width:auto"> Récompense limitée (mise en avant)</label>
+<button id="go">Générer la ligne</button>
+<pre id="out" hidden></pre><button id="cp" hidden>Copier</button>
+</main>
+<script src="data.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+Object.entries(GAMES).forEach(([k,g])=>$("game").add(new Option(g.name,k)));
+Object.entries(CATS).forEach(([k,c])=>$("cat").add(new Option(c.label,k)));
+$("go").onclick=()=>{
+  if(!$("title").value||!$("url").value){alert("Titre et lien obligatoires");return}
+  const e=$("exp").value?$("exp").value.replace("T"," "):null;
+  const o={game:$("game").value,cat:$("cat").value,title:$("title").value.trim(),url:$("url").value.trim(),
+    added:new Date().toISOString().slice(0,10),expires:e};
+  if($("lim").checked)o.limited=true;
+  if($("desc").value)o.desc=$("desc").value.trim();
+  if($("img").value)o.img=$("img").value.trim();
+  $("out").textContent="  "+JSON.stringify(o)+",";$("out").hidden=false;$("cp").hidden=false;
+};
+$("cp").onclick=()=>navigator.clipboard.writeText($("out").textContent).then(()=>$("cp").textContent="Copié ✓");
+</script></body></html>
