@@ -1,44 +1,70 @@
 // ============================================================
-//  AJOUTE TES RÉCOMPENSES ICI (une ligne = un lien)
-//  game    : brawlstars | clashofclans | clashroyale | boombeach | hayday | squadbusters | store
-//  type    : ressources | emote | pin | icone | skin | store | autre
-//  expires : "AAAA-MM-JJ" ou null (pas de date limite connue)
-//  added   : date d'ajout "AAAA-MM-JJ"
-// Les liens expirés sont automatiquement marqués "Expiré".
+//  CONFIG
 // ============================================================
-const GAMES = {
-  brawlstars:   { name: "Brawl Stars",    color: "#f7c600" },
-  clashofclans: { name: "Clash of Clans", color: "#e8a23a" },
-  clashroyale:  { name: "Clash Royale",   color: "#3b82f6" },
-  boombeach:    { name: "Boom Beach",     color: "#22b8cf" },
-  hayday:       { name: "Hay Day",        color: "#84cc16" },
-  squadbusters: { name: "Squad Busters",  color: "#a855f7" },
-  store:        { name: "Supercell Store", color: "#ef4444" }
+const SITE = {
+  name: "Supercell Rewards",
+  repo: "TON-PSEUDO/TON-DEPOT"   // pour les boutons « Proposer » et « Signaler » (issues GitHub)
 };
 
+const GAMES = {
+  brawlstars:   { name: "Brawl Stars",    emoji: "⭐", color: "#f7c600", store: "https://store.supercell.com/brawlstars" },
+  clashroyale:  { name: "Clash Royale",   emoji: "👑", color: "#3b82f6", store: "https://store.supercell.com/clashroyale" },
+  clashofclans: { name: "Clash of Clans", emoji: "🏰", color: "#e8a23a", store: "https://store.supercell.com/clashofclans" },
+  hayday:       { name: "Hay Day",        emoji: "🌾", color: "#84cc16", store: "https://store.supercell.com/hayday" },
+  boombeach:    { name: "Boom Beach",     emoji: "🏝️", color: "#22b8cf", store: "https://store.supercell.com/boombeach" },
+  squadbusters: { name: "Squad Busters",  emoji: "💥", color: "#a855f7", store: "https://store.supercell.com/squadbusters" }
+};
+
+// Catégories affichées (dans cet ordre)
+const CATS = {
+  ressources: { label: "Ressources",       emoji: "💎" },
+  pins:       { label: "Pins / Emotes",    emoji: "😎" },
+  sprays:     { label: "Sprays",           emoji: "🎨" },
+  icones:     { label: "Icônes de profil", emoji: "🖼️" },
+  skins:      { label: "Skins",            emoji: "🧥" },
+  autre:      { label: "Autre",            emoji: "🎁" }
+};
+
+// ============================================================
+//  RÉCOMPENSES — une entrée = un lien
+//  game    : clé de GAMES
+//  cat     : ressources | pins | sprays | icones | skins | autre
+//  title   : nom affiché
+//  url     : lien de récompense (voucher, store, QR…)
+//  added   : "AAAA-MM-JJ"
+//  expires : "AAAA-MM-JJ HH:MM" (UTC) ou null
+//  limited : true => mis en avant en haut (récompenses limitées)
+//  desc    : texte court (optionnel)    img : URL d'image (optionnel)
+//  example : true => badge EXEMPLE (supprime-le sur tes vraies entrées)
+//  Les entrées dont la date d'expiration est passée vont seules
+//  dans l'archive « Expirées ».
+// ============================================================
 const REWARDS = [
-  {
-    game: "store", type: "store",
-    title: "Cadeaux gratuits du Supercell Store",
-    desc: "Section « cadeaux gratuits » : connecte-toi avec ton Supercell ID pour les réclamer.",
-    url: "https://store.supercell.com/", expires: null, added: "2026-12-18"
-  },
-  {
-    game: "brawlstars", type: "autre",
-    title: "Site officiel Brawl Stars (actus & événements)",
-    desc: "Exemple d'entrée : remplace-la par un vrai lien de récompense (link.brawlstars.com/...).",
-    url: "https://supercell.com/en/games/brawlstars/", expires: null, added: "2026-12-18"
-  },
-  {
-    game: "clashofclans", type: "autre",
-    title: "Site officiel Clash of Clans",
-    desc: "Exemple d'entrée : remplace-la par un lien de récompense actif.",
-    url: "https://supercell.com/en/games/clashofclans/", expires: null, added: "2026-12-18"
-  },
-  {
-    game: "clashroyale", type: "autre",
-    title: "Site officiel Clash Royale",
-    desc: "Exemple d'entrée : remplace-la par un lien de récompense actif.",
-    url: "https://supercell.com/en/games/clashroyale/", expires: null, added: "2026-12-18"
-  }
+  { game:"brawlstars", cat:"autre", limited:true, title:"Récompense quotidienne du Store",
+    desc:"Ouvre le Supercell Store et réclame le cadeau du jour avec ton Supercell ID.",
+    url:"https://store.supercell.com/brawlstars", added:"2026-12-18", expires:null },
+  { game:"clashroyale", cat:"autre", limited:true, title:"Cadeaux du Store Clash Royale",
+    desc:"Vérifie la section cadeaux gratuits du Store.",
+    url:"https://store.supercell.com/clashroyale", added:"2026-12-18", expires:null },
+  { game:"clashofclans", cat:"autre", limited:true, title:"Cadeaux du Store Clash of Clans",
+    desc:"Vérifie la section cadeaux gratuits du Store.",
+    url:"https://store.supercell.com/clashofclans", added:"2026-12-18", expires:null },
+  { game:"hayday", cat:"autre", limited:true, title:"Cadeaux du Store Hay Day",
+    desc:"Vérifie la section cadeaux gratuits du Store.",
+    url:"https://store.supercell.com/hayday", added:"2026-12-18", expires:null },
+
+  // ---- EXEMPLES à remplacer par de vrais liens ----
+  { game:"brawlstars", cat:"ressources", title:"100x Coins", example:true,
+    url:"https://link.brawlstars.com/voucher/REMPLACE-MOI", added:"2026-12-18", expires:null },
+  { game:"brawlstars", cat:"pins", title:"Exemple de Pin", example:true,
+    url:"https://link.brawlstars.com/voucher/REMPLACE-MOI", added:"2026-12-18", expires:null },
+  { game:"brawlstars", cat:"sprays", title:"Exemple de Spray", example:true,
+    url:"https://link.brawlstars.com/voucher/REMPLACE-MOI", added:"2026-12-18", expires:null },
+  { game:"brawlstars", cat:"icones", title:"Exemple d'icône de profil", example:true,
+    url:"https://link.brawlstars.com/voucher/REMPLACE-MOI", added:"2026-12-18", expires:null },
+  { game:"brawlstars", cat:"ressources", limited:true, title:"Exemple de récompense limitée", example:true,
+    desc:"Montre le compte à rebours.", url:"https://link.brawlstars.com/voucher/REMPLACE-MOI",
+    added:"2026-12-18", expires:"2027-01-07 08:00" },
+  { game:"brawlstars", cat:"pins", title:"Exemple de récompense expirée", example:true,
+    url:"https://link.brawlstars.com/voucher/REMPLACE-MOI", added:"2026-11-01", expires:"2026-11-30 08:00" }
 ];
