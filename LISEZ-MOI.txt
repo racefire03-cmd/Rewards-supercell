@@ -1,0 +1,13 @@
+Dépose ici tes images, avec exactement ces noms :
+
+  coins.png        (pièces)
+  gems.png         (gemmes)
+  powerpoints.png  (points de pouvoir)
+  starrdrop.png    (Starr Drop)
+  chaosdrop.png    (Chaos Drop)
+  bling.png        (Bling)
+  credits.png      (crédits)
+
+Tant qu'une image est absente, le site affiche un emoji à la place (rien ne casse).
+Pour en ajouter d'autres : ajoute une ligne dans ICONS (data.js) puis mets icon:"nom" sur la récompense.
+Utilise des images dont tu as le droit de te servir (voir la politique de contenu de fans de Supercell).
