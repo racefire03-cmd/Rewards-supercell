@@ -3,118 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Récompenses Supercell</title>
+<title>Récompenses gratuites Supercell — liens, pins, sprays, icônes</title>
+<meta name="description" content="Liens de récompenses gratuites Supercell : ressources, pins, sprays, icônes de profil et cadeaux du Store. Archive des récompenses expirées.">
+<meta name="theme-color" content="#0b5fb8">
 <style>
-:root{--bg:#0f1220;--card:#1a1f36;--txt:#eef0ff;--mut:#9aa1c7;--line:#2b3157;--ok:#22c55e;--ko:#ef4444}
-@media (prefers-color-scheme: light){:root{--bg:#f3f4fb;--card:#fff;--txt:#161a33;--mut:#5b6288;--line:#dfe2f2}}
+:root{--bg:#0d1224;--card:#171d38;--card2:#1e2547;--txt:#eef1ff;--mut:#9ba3cc;--line:#2c3562;--ok:#22c55e;--ko:#ef4444;--c:#3b82f6}
+@media (prefers-color-scheme:light){:root{--bg:#eef1fb;--card:#fff;--card2:#f3f5ff;--txt:#161a33;--mut:#5b6288;--line:#dde1f3}}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
-header{padding:28px 16px 12px;text-align:center}
-h1{margin:0 0 6px;font-size:1.8rem}
-header p{margin:0;color:var(--mut)}
-main{max-width:1000px;margin:0 auto;padding:12px 16px 40px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-input,select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:1rem}
-input{flex:1;min-width:180px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:.9rem}
-.chip.on{background:var(--txt);color:var(--bg);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;border-top:4px solid var(--c)}
-.card.exp{opacity:.55}
-.top{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--mut)}
-.tag{font-weight:700;color:var(--c)}
-.card h3{margin:0;font-size:1.05rem}
-.card p{margin:0;color:var(--mut);font-size:.9rem;flex:1}
-.st{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff}
-.st.ok{background:var(--ok)}.st.ko{background:var(--ko)}.st.nd{background:#64748b}
-.btns{display:flex;gap:8px}
-.btns a,.btns button{flex:1;text-align:center;padding:9px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer;text-decoration:none;font-size:.9rem}
-.btns a{background:var(--c);color:#111;border:none;font-weight:700}
-.empty{text-align:center;color:var(--mut);padding:40px 0}
-footer{text-align:center;color:var(--mut);font-size:.8rem;padding:20px}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.4}
+a{color:inherit}
+.top{background:linear-gradient(135deg,#0b5fb8,#6d28d9);color:#fff;padding:14px 16px 0}
+.top h1{margin:0;font-size:1.25rem}
+.top p{margin:2px 0 10px;opacity:.85;font-size:.85rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;padding:9px 14px;border-radius:12px 12px 0 0;cursor:pointer;font-size:.9rem;white-space:nowrap}
+.tab.on{background:var(--bg);color:var(--txt);font-weight:700}
+main{max-width:1050px;margin:0 auto;padding:16px}
+.hero{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hero .ic{font-size:2.2rem}
+.hero h2{margin:0;font-size:1.5rem}
+.hero small{color:var(--mut)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tools input{flex:1;min-width:180px}
+input,.btn{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;text-decoration:none;cursor:pointer}
+input{cursor:text}
+.btn.p{background:var(--c);color:#111;border:0;font-weight:700}
+h3.sec{margin:26px 0 10px;font-size:1.1rem;display:flex;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;position:relative;border-top:4px solid var(--c)}
+.card.big{background:linear-gradient(160deg,var(--card2),var(--card))}
+.card.done{opacity:.6}
+.card .row{display:flex;gap:10px;align-items:center}
+.thumb{width:52px;height:52px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:1.7rem;flex:none;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.card h4{margin:0;font-size:1rem}
+.meta{font-size:.78rem;color:var(--mut)}
+.desc{margin:0;font-size:.85rem;color:var(--mut)}
+.badge{font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--c);color:#111;letter-spacing:.03em}
+.badge.ex{background:#64748b;color:#fff}
+.badge.ko{background:var(--ko);color:#fff}
+.cd{font-variant-numeric:tabular-nums;font-weight:700;font-size:.85rem;color:var(--ok)}
+.cd.soon{color:#f59e0b}
+.acts{display:flex;gap:6px;margin-top:auto}
+.acts .btn{flex:1;text-align:center;padding:8px;font-size:.85rem}
+.acts .claim{background:var(--c);color:#111;border:0;font-weight:800}
+.mini{display:flex;flex-wrap:wrap;gap:8px}
+.mini span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.82rem;color:var(--mut);text-decoration:line-through}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;color:var(--mut);font-size:.9rem}
+.empty{color:var(--mut);padding:14px 0}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:26px 16px}
 </style>
 </head>
 <body>
-<header>
-  <h1>🎁 Récompenses Supercell</h1>
-  <p>Liens de ressources, emotes, pins, icônes et cadeaux du Store — au même endroit.</p>
-</header>
+<div class="top">
+  <h1>🎁 Récompenses gratuites Supercell</h1>
+  <p>Liens, QR codes et cadeaux du Store — mis à jour à la main, expirations automatiques.</p>
+  <nav class="tabs" id="tabs"></nav>
+</div>
 <main>
-  <div class="chips" id="games"></div>
-  <div class="bar">
-    <input id="q" type="search" placeholder="Rechercher une récompense…">
-    <select id="type">
-      <option value="">Tous les types</option>
-      <option value="ressources">Ressources</option>
-      <option value="emote">Emotes</option>
-      <option value="pin">Pins</option>
-      <option value="icone">Icônes</option>
-      <option value="skin">Skins</option>
-      <option value="store">Store</option>
-      <option value="autre">Autre</option>
-    </select>
-    <select id="status">
-      <option value="active">Actifs seulement</option>
-      <option value="all">Tout afficher</option>
-    </select>
+  <div class="hero"><div class="ic" id="hIc"></div><div><h2 id="hTitle"></h2><small id="hSub"></small></div></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Rechercher…">
+    <a class="btn p" id="store" target="_blank" rel="noopener">Ouvrir le Store</a>
+    <a class="btn" id="submit" target="_blank" rel="noopener">➕ Proposer une récompense</a>
+    <button class="btn" id="reset" title="Effacer les récompenses marquées comme réclamées">↺ Réinitialiser</button>
   </div>
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>Aucune récompense trouvée.</div>
+
+  <h3 class="sec">⏳ Récompenses limitées</h3>
+  <div class="grid" id="limited"></div>
+
+  <div id="cats"></div>
+
+  <h3 class="sec">🗄️ Archive des expirées</h3>
+  <div class="mini" id="expired"></div>
+
+  <h3 class="sec">❓ FAQ</h3>
+  <details><summary>Les récompenses sont-elles gratuites ?</summary><p>Oui. Les liens renvoient vers Supercell, qui gère la récupération. Certaines récompenses ont des conditions d'éligibilité.</p></details>
+  <details><summary>Ce site pirate-t-il des comptes ?</summary><p>Non. Il ne demande jamais ton e-mail Supercell ID ni de code de vérification. Ne saisis un code que sur un écran de connexion officiel Supercell.</p></details>
+  <details><summary>Pourquoi je ne peux pas réclamer une récompense ?</summary><p>Elle a peut-être expiré, déjà été réclamée sur ton compte, ou tu n'es pas connecté au bon Supercell ID.</p></details>
+  <details><summary>Comment signaler un lien cassé ?</summary><p>Utilise le bouton « Signaler » sur la carte de la récompense.</p></details>
 </main>
-<footer>Site non officiel, non affilié à Supercell. Vérifie toujours le lien avant de te connecter.</footer>
+<footer>Site de fans non officiel, non affilié à Supercell. Les jeux, noms et visuels appartiennent à Supercell. <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Politique de contenu de fans</a>.</footer>
+
 <script src="data.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let game = "";
-const today = new Date().toISOString().slice(0,10);
-const isExpired = r => r.expires && r.expires < today;
+let game = Object.keys(GAMES)[0];
 
-function chips(){
-  const all = [["", "Tous"], ...Object.entries(GAMES).map(([k,v]) => [k, v.name])];
-  $("games").innerHTML = "";
-  all.forEach(([k,n]) => {
+// --- réclamées (stockage local, par navigateur) ---
+let claimed = {};
+try { claimed = JSON.parse(localStorage.getItem("claimed") || "{}"); } catch (e) {}
+const saveClaimed = () => { try { localStorage.setItem("claimed", JSON.stringify(claimed)); } catch (e) {} };
+const key = r => r.game + "|" + r.title + "|" + r.url;
+
+const parseDate = s => s ? new Date(s.replace(" ", "T") + (s.length > 10 ? ":00Z" : "T23:59:59Z")) : null;
+const isExpired = r => { const d = parseDate(r.expires); return d && d < new Date(); };
+const issue = (title, body) => `https://github.com/${SITE.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+
+function countdown(r) {
+  const d = parseDate(r.expires); if (!d) return "";
+  const ms = d - new Date(); if (ms <= 0) return "Expiré";
+  const j = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+  return (j ? j + "j " : "") + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+
+function card(r, big) {
+  const g = GAMES[r.game], c = CATS[r.cat] || CATS.autre, k = key(r), done = !!claimed[k];
+  const el = document.createElement("div");
+  el.className = "card" + (big ? " big" : "") + (done ? " done" : "");
+  el.style.setProperty("--c", g.color);
+  el.innerHTML = `<div class="row"><div class="thumb"></div><div style="flex:1;min-width:0">
+      <h4></h4><div class="meta"></div></div></div>
+    <div class="desc" hidden></div>
+    <div class="cd" hidden></div>
+    <div class="acts"><a class="btn claim" target="_blank" rel="noopener">Réclamer →</a>
+      <button class="btn mk"></button><a class="btn rp" target="_blank" rel="noopener">Signaler</a></div>`;
+  const th = el.querySelector(".thumb");
+  if (r.img) { const i = document.createElement("img"); i.src = r.img; i.alt = ""; i.loading = "lazy"; th.appendChild(i); } else th.textContent = c.emoji;
+  el.querySelector("h4").textContent = r.title;
+  el.querySelector(".meta").textContent = "Ajouté le " + r.added + " · " + c.label;
+  if (r.example) { const b = document.createElement("span"); b.className = "badge ex"; b.textContent = "EXEMPLE"; el.querySelector("h4").after(b); }
+  if (r.desc) { const d = el.querySelector(".desc"); d.hidden = false; d.textContent = r.desc; }
+  if (r.expires) { const cd = el.querySelector(".cd"); cd.hidden = false; cd.dataset.exp = r.expires; }
+  el.querySelector(".claim").href = r.url;
+  const mk = el.querySelector(".mk");
+  mk.textContent = done ? "✓ Fait" : "Marquer";
+  mk.onclick = () => { done ? delete claimed[k] : claimed[k] = 1; saveClaimed(); render(); };
+  el.querySelector(".rp").href = issue("Lien cassé : " + r.title, `Jeu : ${g.name}\nRécompense : ${r.title}\nLien : ${r.url}\n\nProblème :`);
+  return el;
+}
+
+function render() {
+  const g = GAMES[game], q = $("q").value.toLowerCase();
+  document.documentElement.style.setProperty("--c", g.color);
+  $("hIc").textContent = g.emoji; $("hTitle").textContent = g.name + " — récompenses gratuites";
+  $("store").href = g.store;
+  $("submit").href = issue("Nouvelle récompense : " + g.name, `Jeu : ${g.name}\nNom :\nLien :\nType (ressources/pin/spray/icône…) :\nDate d'expiration (si connue) :`);
+
+  const all = REWARDS.filter(r => r.game === game && (r.title + " " + (r.desc || "")).toLowerCase().includes(q));
+  const active = all.filter(r => !isExpired(r)), exp = all.filter(isExpired);
+  $("hSub").textContent = active.length + " récompense(s) active(s) · " + exp.length + " expirée(s)";
+
+  const lim = active.filter(r => r.limited).sort((a, b) => (parseDate(a.expires) || 9e15) - (parseDate(b.expires) || 9e15));
+  $("limited").innerHTML = ""; lim.forEach(r => $("limited").appendChild(card(r, true)));
+  if (!lim.length) $("limited").innerHTML = '<div class="empty">Aucune récompense limitée pour le moment.</div>';
+
+  $("cats").innerHTML = "";
+  Object.entries(CATS).forEach(([k, c]) => {
+    const items = active.filter(r => !r.limited && (r.cat || "autre") === k).sort((a, b) => b.added.localeCompare(a.added));
+    if (!items.length) return;
+    const h = document.createElement("h3"); h.className = "sec"; h.textContent = c.emoji + " " + c.label;
+    const gr = document.createElement("div"); gr.className = "grid";
+    items.forEach(r => gr.appendChild(card(r)));
+    $("cats").append(h, gr);
+  });
+
+  $("expired").innerHTML = "";
+  exp.sort((a, b) => parseDate(b.expires) - parseDate(a.expires)).forEach(r => {
+    const s = document.createElement("span"); s.textContent = r.title; $("expired").appendChild(s);
+  });
+  if (!exp.length) $("expired").innerHTML = '<div class="empty">Rien dans l\'archive.</div>';
+  tick();
+}
+
+function tick() {
+  document.querySelectorAll(".cd[data-exp]").forEach(el => {
+    const t = countdown({ expires: el.dataset.exp });
+    el.textContent = t === "Expiré" ? "Expiré" : "⏱ Expire dans " + t;
+    el.classList.toggle("soon", parseDate(el.dataset.exp) - new Date() < 864e5);
+  });
+}
+
+function tabs() {
+  $("tabs").innerHTML = "";
+  Object.entries(GAMES).forEach(([k, g]) => {
     const b = document.createElement("button");
-    b.className = "chip" + (game === k ? " on" : "");
-    b.textContent = n;
-    b.onclick = () => { game = k; chips(); render(); };
-    $("games").appendChild(b);
+    b.className = "tab" + (k === game ? " on" : ""); b.textContent = g.emoji + " " + g.name;
+    b.onclick = () => { game = k; location.hash = k; tabs(); render(); };
+    $("tabs").appendChild(b);
   });
 }
 
-function render(){
-  const q = $("q").value.toLowerCase(), t = $("type").value, s = $("status").value;
-  const list = REWARDS.filter(r =>
-    (!game || r.game === game) && (!t || r.type === t) &&
-    (s === "all" || !isExpired(r)) &&
-    (r.title + " " + (r.desc || "")).toLowerCase().includes(q)
-  ).sort((a,b) => (b.added || "").localeCompare(a.added || ""));
-  $("empty").hidden = list.length > 0;
-  $("grid").innerHTML = "";
-  list.forEach(r => {
-    const g = GAMES[r.game] || { name: r.game, color: "#888" };
-    const exp = isExpired(r);
-    const st = exp ? ["ko", "Expiré"] : r.expires ? ["ok", "Jusqu'au " + r.expires] : ["nd", "Sans date"];
-    const el = document.createElement("div");
-    el.className = "card" + (exp ? " exp" : "");
-    el.style.setProperty("--c", g.color);
-    el.innerHTML = `<div class="top"><span class="tag">${g.name} · ${r.type}</span><span class="st ${st[0]}">${st[1]}</span></div>
-      <h3></h3><p></p>
-      <div class="btns"><a target="_blank" rel="noopener noreferrer">Ouvrir</a><button>Copier</button></div>`;
-    el.querySelector("h3").textContent = r.title;
-    el.querySelector("p").textContent = r.desc || "";
-    el.querySelector("a").href = r.url;
-    const cp = el.querySelector("button");
-    cp.onclick = async () => {
-      try { await navigator.clipboard.writeText(r.url); cp.textContent = "Copié ✓"; }
-      catch (e) { cp.textContent = "Échec"; }
-      setTimeout(() => cp.textContent = "Copier", 1500);
-    };
-    $("grid").appendChild(el);
-  });
-}
-["q","type","status"].forEach(id => $(id).addEventListener("input", render));
-chips(); render();
+if (GAMES[location.hash.slice(1)]) game = location.hash.slice(1);
+$("q").addEventListener("input", render);
+$("reset").onclick = () => { claimed = {}; saveClaimed(); render(); };
+setInterval(tick, 1000);
+tabs(); render();
 </script>
 </body>
 </html>
