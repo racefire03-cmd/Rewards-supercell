@@ -54,6 +54,15 @@ details{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 summary{cursor:pointer;font-weight:600}
 details p{margin:8px 0 0;color:var(--mut);font-size:.9rem}
 .empty{color:var(--mut);padding:14px 0}
+.soc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.soc a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;color:var(--txt);font-size:.85rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;z-index:50;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border-radius:16px;padding:18px;max-width:320px;width:100%;text-align:center}
+.mbox h4{margin:0 0 4px}
+#qrBox{background:#fff;padding:12px;border-radius:12px;display:inline-block;margin:10px 0}
+#qrBox img,#qrBox canvas{display:block}
+.mbox .meta{margin-bottom:8px}
 footer{text-align:center;color:var(--mut);font-size:.78rem;padding:26px 16px}
 </style>
 </head>
@@ -86,8 +95,14 @@ footer{text-align:center;color:var(--mut);font-size:.78rem;padding:26px 16px}
   <details><summary>Pourquoi je ne peux pas réclamer une récompense ?</summary><p>Elle a peut-être expiré, déjà été réclamée sur ton compte, ou tu n'es pas connecté au bon Supercell ID.</p></details>
   <details><summary>Comment signaler un lien cassé ?</summary><p>Utilise le bouton « Signaler » sur la carte de la récompense.</p></details>
 </main>
-<footer>Site de fans non officiel, non affilié à Supercell. Les jeux, noms et visuels appartiennent à Supercell. <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Politique de contenu de fans</a>.</footer>
+<footer><div class="soc" id="soc"></div>Site de fans non officiel, non affilié à Supercell. Les jeux, noms et visuels appartiennent à Supercell. <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Politique de contenu de fans</a>.</footer>
 
+<div class="modal" id="modal" hidden><div class="mbox">
+  <h4 id="qrTitle"></h4><div class="meta">Scanne avec ton téléphone pour ouvrir la récompense</div>
+  <div id="qrBox"></div>
+  <div class="acts"><a class="btn p" id="qrDl" download="qr.png">⬇ Télécharger</a><button class="btn" id="qrClose">Fermer</button></div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="data.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -120,7 +135,7 @@ function card(r, big) {
     <div class="desc" hidden></div>
     <div class="cd" hidden></div>
     <div class="acts"><a class="btn claim" target="_blank" rel="noopener">Réclamer →</a>
-      <button class="btn mk"></button><a class="btn rp" target="_blank" rel="noopener">Signaler</a></div>`;
+      <button class="btn qr">QR</button><button class="btn mk"></button><a class="btn rp" target="_blank" rel="noopener">Signaler</a></div>`;
   const th = el.querySelector(".thumb");
   if (r.img) { const i = document.createElement("img"); i.src = r.img; i.alt = ""; i.loading = "lazy"; th.appendChild(i); } else th.textContent = c.emoji;
   el.querySelector("h4").textContent = r.title;
@@ -129,6 +144,7 @@ function card(r, big) {
   if (r.desc) { const d = el.querySelector(".desc"); d.hidden = false; d.textContent = r.desc; }
   if (r.expires) { const cd = el.querySelector(".cd"); cd.hidden = false; cd.dataset.exp = r.expires; }
   el.querySelector(".claim").href = r.url;
+  el.querySelector(".qr").onclick = () => showQR(r);
   const mk = el.querySelector(".mk");
   mk.textContent = done ? "✓ Fait" : "Marquer";
   mk.onclick = () => { done ? delete claimed[k] : claimed[k] = 1; saveClaimed(); render(); };
@@ -168,6 +184,27 @@ function render() {
   if (!exp.length) $("expired").innerHTML = '<div class="empty">Rien dans l\'archive.</div>';
   tick();
 }
+
+function showQR(r) {
+  if (typeof QRCode === "undefined") { alert("Le générateur de QR n'a pas pu se charger (connexion ?)."); return; }
+  $("qrTitle").textContent = r.title;
+  const box = $("qrBox"); box.innerHTML = "";
+  new QRCode(box, { text: r.url, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+  const cv = box.querySelector("canvas");
+  setTimeout(() => {
+    const im = box.querySelector("img");
+    $("qrDl").href = (im && im.src) || (cv ? cv.toDataURL("image/png") : "#");
+    $("qrDl").download = "qr-" + r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
+  }, 60);
+  $("modal").hidden = false;
+}
+$("qrClose").onclick = () => $("modal").hidden = true;
+$("modal").onclick = e => { if (e.target.id === "modal") $("modal").hidden = true; };
+$("soc").innerHTML = "";
+SITE.socials.filter(s => s.url).forEach(s => {
+  const a = document.createElement("a"); a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+  a.textContent = s.emoji + " " + s.name; $("soc").appendChild(a);
+});
 
 function tick() {
   document.querySelectorAll(".cd[data-exp]").forEach(el => {
