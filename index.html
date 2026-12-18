@@ -55,6 +55,11 @@ h3.sec::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-g
 .card .row{display:flex;gap:12px;align-items:center}
 .thumb{width:60px;height:60px;border-radius:16px;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 45%,#fff),var(--c));display:grid;place-items:center;font-size:1.9rem;flex:none;overflow:hidden;box-shadow:0 4px 0 var(--dk),inset 0 2px 0 rgba(255,255,255,.35)}
 .thumb img{width:100%;height:100%;object-fit:cover}
+.thumb{position:relative}
+.thumb.spin{overflow:hidden}
+.thumb .sl{position:absolute;inset:0;display:grid;place-items:center;font-size:1.9rem;opacity:0;transform:scale(.5) rotate(-12deg);transition:opacity .35s,transform .35s}
+.thumb .sl.on{opacity:1;transform:none}
+.thumb .sl img{width:80%;height:80%;object-fit:contain}
 .card h4{margin:0;font-size:1.1rem;line-height:1.2}
 .meta{font-size:.76rem;color:var(--mut)}
 .desc{margin:0;font-size:.86rem;color:var(--mut)}
@@ -165,6 +170,8 @@ function countdown(r) {
   return (j ? j + "j " : "") + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
 
+const localToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+
 function fillIcon(box, src, emoji) {
   box.textContent = emoji;
   if (!src) return;
@@ -185,13 +192,25 @@ function card(r, big) {
     <div class="acts"><a class="btn claim" target="_blank" rel="noopener">Réclamer →</a>
       <button class="btn qr">QR</button><button class="btn mk"></button><a class="btn rp" target="_blank" rel="noopener">Signaler</a></div>`;
   const th = el.querySelector(".thumb");
-  const ic = ICONS[r.icon]; fillIcon(th, r.img || (ic && ic.src), (ic && ic.emoji) || c.emoji);
+  const daily = r.tag === "QUOTIDIEN";
+  const dd = daily && typeof DAILY !== "undefined" ? DAILY[r.game] : null;
+  const fresh = !!(dd && dd.date === localToday());
+  if (daily && !fresh) {
+    th.classList.add("spin");
+    Object.values(ICONS).forEach((v, n) => { const s = document.createElement("div"); s.className = "sl" + (n === 0 ? " on" : ""); fillIcon(s, v.src, v.emoji); th.append(s); });
+  } else {
+    const ic = ICONS[fresh ? dd.icon : r.icon]; fillIcon(th, r.img || (ic && ic.src), (ic && ic.emoji) || c.emoji);
+  }
   el.querySelector("h4").textContent = r.title;
   const perm = !r.expires && !r.limited;
   el.querySelector(".meta").textContent = "Ajouté le " + r.added + " · " + c.label + (perm ? " · ♾ Permanent" : "");
   const bd = (txt, cls) => { const b = document.createElement("span"); b.className = "badge " + (cls || ""); b.textContent = txt; el.querySelector("h4").after(b); };
   if (r.tag) bd(r.tag);
-  if ((new Date() - new Date(r.added)) < 7 * 864e5) bd("NOUVEAU", "nw");
+  if (!daily && (new Date() - new Date(r.added)) < 7 * 864e5) bd("NOUVEAU", "nw");
+  if (daily) {
+    el.querySelector(".meta").textContent = "Supercell Store · " + (fresh ? "mis à jour aujourd'hui" : "cadeau du jour à découvrir");
+    if (fresh) { el.querySelector("h4").textContent = "Aujourd'hui : " + dd.label; bd("AUJOURD'HUI", "nw"); }
+  }
   if (r.example) { const b = document.createElement("span"); b.className = "badge ex"; b.textContent = "EXEMPLE"; el.querySelector("h4").after(b); }
   if (r.desc) { const d = el.querySelector(".desc"); d.hidden = false; d.textContent = r.desc; }
   if (r.expires) { const cd = el.querySelector(".cd"); cd.hidden = false; cd.dataset.exp = r.expires; }
@@ -313,6 +332,11 @@ function tabs() {
 if (GAMES[location.hash.slice(1)]) game = location.hash.slice(1);
 $("q").addEventListener("input", render);
 $("reset").onclick = () => { claimed = {}; saveClaimed(); render(); };
+let spinN = 0;
+setInterval(() => {
+  spinN++;
+  document.querySelectorAll(".thumb.spin").forEach(t => { const s = t.querySelectorAll(".sl"); s.forEach((e, i) => e.classList.toggle("on", i === spinN % s.length)); });
+}, 1100);
 setInterval(tick, 1000);
 tabs(); render();
 </script>
