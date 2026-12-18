@@ -168,7 +168,7 @@ function countdown(r) {
 function fillIcon(box, src, emoji) {
   box.textContent = emoji;
   if (!src) return;
-  const i = new Image(); i.alt = ""; i.loading = "lazy";
+  const i = new Image(); i.alt = "";
   i.onload = () => { box.textContent = ""; box.appendChild(i); };
   i.src = src;
 }
