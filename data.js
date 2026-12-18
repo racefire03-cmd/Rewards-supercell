@@ -52,10 +52,10 @@ const REWARDS = [
   { game:"brawlstars", cat:"autre", limited:true, qr:true, tag:"QUOTIDIEN", title:"Récompense quotidienne du Store",
     desc:"Ouvre le Supercell Store et réclame le cadeau du jour avec ton Supercell ID.",
     url:"https://store.supercell.com/brawlstars", added:"2026-12-18", expires:null },
-  { game:"brawlstars", cat:"ressources", limited:true, qr:true, tag:"MENSUEL", title:"10 Gemmes gratuites (chaque mois)",
+  { game:"brawlstars", cat:"ressources", limited:true, qr:true, tag:"MENSUEL", icon:"gems", title:"10 Gemmes gratuites (chaque mois)",
     desc:"Cadeau mensuel du Supercell Store : reviens chaque mois pour le réclamer.",
     url:"https://store.supercell.com/brawlstars", added:"2026-12-19", expires:null },
-  { game:"brawlstars", cat:"ressources", limited:true, qr:true, tag:"BONUS STORE", title:"20 Gemmes — installe le Store",
+  { game:"brawlstars", cat:"ressources", limited:true, qr:true, tag:"BONUS STORE", icon:"gems", title:"20 Gemmes — installe le Store",
     desc:"Cadeau supplémentaire quand tu ajoutes le Store à ton écran d'accueil.",
     steps:["Scanne le QR ou ouvre le Store, connecte-toi avec ton Supercell ID.",
            "iPhone : Safari › Partager › Sur l'écran d'accueil. Android : Chrome › ⋮ › Ajouter à l'écran d'accueil.",
@@ -72,7 +72,7 @@ const REWARDS = [
     url:"https://store.supercell.com/hayday", added:"2026-12-18", expires:null },
 
   // ---- EXEMPLES à remplacer par de vrais liens ----
-  { game:"brawlstars", cat:"ressources", title:"100x Coins", example:true,
+  { game:"brawlstars", cat:"ressources", title:"100x Coins", icon:"coins", example:true,
     url:"https://link.brawlstars.com/voucher/REMPLACE-MOI", added:"2026-12-18", expires:null },
   { game:"brawlstars", cat:"pins", title:"Exemple de Pin", example:true,
     url:"https://link.brawlstars.com/voucher/REMPLACE-MOI", added:"2026-12-18", expires:null },
@@ -96,6 +96,21 @@ const UPCOMING = {
   default: {
     title: "Prochaine récompense",
     hint: "Un nouveau cadeau du Store arrive bientôt… reviens vérifier chaque jour !",
-    slides: [{emoji:"💎"},{emoji:"📦"},{emoji:"🎨"},{emoji:"😎"},{emoji:"🪙"},{emoji:"⚡"},{emoji:"🎁"},{emoji:"🖼️"}]
+    slides: [{icon:"gems"},{icon:"coins"},{icon:"powerpoints"},{icon:"starrdrop"},{icon:"chaosdrop"},{icon:"bling"},{icon:"credits"},{emoji:"🎨"},{emoji:"😎"},{emoji:"🖼️"}]
   }
+};
+
+// ============================================================
+//  ICÔNES DE RESSOURCES — images à déposer dans le dossier assets/
+//  (emoji affiché tant que l'image est absente)
+//  Utilisation : icon:"gems" sur une récompense
+// ============================================================
+const ICONS = {
+  coins:       { src: "assets/coins.png",       emoji: "🪙" },
+  gems:        { src: "assets/gems.png",        emoji: "💎" },
+  powerpoints: { src: "assets/powerpoints.png", emoji: "⚡" },
+  starrdrop:   { src: "assets/starrdrop.png",   emoji: "🌟" },
+  chaosdrop:   { src: "assets/chaosdrop.png",   emoji: "🎲" },
+  bling:       { src: "assets/bling.png",       emoji: "✨" },
+  credits:     { src: "assets/credits.png",     emoji: "🎟️" }
 };
