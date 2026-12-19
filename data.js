@@ -77,6 +77,12 @@ const REWARDS = [
     desc:"Vérifie la section cadeaux gratuits du Store.",
     url:"https://store.supercell.com/hayday", added:"2026-12-18", expires:null },
 
+  // ---- Ressources permanentes ----
+  { game:"brawlstars", cat:"ressources", permanent:true, icon:"coins", title:"500x Pièces", qrImg:"assets/qr/500x-coins.png",
+    url:"https://link.brawlstars.com/en/voucher/24321637-3978-4f14-a258-a1a713d17213", added:"2026-03-28", expires:null },
+  { game:"brawlstars", cat:"ressources", permanent:true, icon:"coins", title:"100x Pièces", qrImg:"assets/qr/100x-coins.png",
+    url:"https://link.brawlstars.com/en/voucher/6bb96c6a-bb06-4b06-aae8-4de28c39474d", added:"2023-11-21", expires:null },
+
   // ---- Récompenses permanentes (Brawl Stars) : ne disparaissent jamais ----
   { game:"brawlstars", cat:"pins", permanent:true, title:"Pin Ampoule", qrImg:"assets/qr/bulb-pin.png", img:"assets/items/bulb-pin.png",
     url:"https://link.brawlstars.com/en/voucher/fad039a8-4850-4a09-b1dd-f673afec5aa7/", added:"2026-12-19", expires:null },
@@ -114,11 +120,6 @@ const REWARDS = [
     url:"https://link.brawlstars.com/en/voucher/da19cd17-68af-4ed9-8671-b974a3a73356/", added:"2026-12-19", expires:null },
 
   // ---- EXEMPLES à remplacer par de vrais liens ----
-  { game:"brawlstars", cat:"ressources", title:"100x Coins", icon:"coins", example:true,
-    url:"https://link.brawlstars.com/voucher/REMPLACE-MOI", added:"2026-12-18", expires:null },
-  { game:"brawlstars", cat:"ressources", limited:true, title:"Exemple de récompense limitée", example:true,
-    desc:"Montre le compte à rebours.", url:"https://link.brawlstars.com/voucher/REMPLACE-MOI",
-    added:"2026-12-18", expires:"2027-01-07 08:00" },
 ];
 
 // ============================================================
@@ -150,12 +151,15 @@ const ICONS = {
 };
 
 // ============================================================
-//  RÉCOMPENSE DU JOUR (Supercell Store) — à mettre à jour chaque jour
-//  Le plus simple : admin.html → « Récompense du jour », copie la ligne ici.
-//  Si la date n'est pas celle d'aujourd'hui, la carte affiche à la place
-//  un défilement de toutes les icônes (récompense « à découvrir »).
+//  CADEAUX QUOTIDIENS DU STORE — un journal par jeu
+//  Chaque ligne = un jour (date du jour de Store, qui change à l'heure resetHour UTC).
+//  « Aujourd'hui » et « Hier » sont lus ici ; « Demain » reste mystère (on ne le connaît que le jour J).
+//  Le plus simple : admin.html → « Récompense du jour », puis colle la ligne en haut de la liste du jeu.
 //  icon : clé de ICONS (coins, gems, powerpoints, starrdrop, chaosdrop, bling, credits)
 // ============================================================
-const DAILY = {
-  // brawlstars: { icon:"bling", label:"50x Bling", date:"2026-12-19" },
+const DAILY_LOG = {
+  brawlstars: [
+    { date:"2026-12-19", icon:"powerpoints", label:"100x Points de pouvoir" },
+    { date:"2026-12-18", icon:"bling", label:"150x Bling" }
+  ]
 };
