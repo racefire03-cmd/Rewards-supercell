@@ -28,9 +28,9 @@ const GAMES = {
 // Catégories affichées (dans cet ordre)
 const CATS = {
   ressources: { label: "Ressources",       emoji: "💎" },
-  pins:       { label: "Pins / Emotes",    emoji: "😎" },
-  sprays:     { label: "Sprays",           emoji: "🎨" },
-  icones:     { label: "Icônes de profil", emoji: "🖼️" },
+  pins:       { label: "Pins / Emotes",    emoji: "😎", img: "assets/items/cat-pins.png" },
+  sprays:     { label: "Sprays",           emoji: "🎨", img: "assets/items/cat-sprays.png" },
+  icones:     { label: "Icônes de profil", emoji: "🖼️", img: "assets/items/cat-icones.png" },
   skins:      { label: "Skins",            emoji: "🧥" },
   autre:      { label: "Autre",            emoji: "🎁" }
 };
@@ -101,7 +101,7 @@ const REWARDS = [
   { game:"brawlstars", cat:"sprays", permanent:true, title:"Spray Subway", qrImg:"assets/qr/subway-spray.png", img:"assets/items/subway-spray.png",
     url:"https://link.brawlstars.com/en/voucher/04f69983-0712-49b3-af7a-3718398c4517/", added:"2026-12-19", expires:null },
   { game:"brawlstars", cat:"pins", permanent:true, title:"Pin Crâne blanc", qrImg:"assets/qr/white-spray.png", img:"assets/items/white-spray.png",
-    url:"https://link.brawlstars.com/en/?action=voucher&code=315b3e4f-0fd5-4a31-a5b0-86806f7638fc", added:"2026-12-19", expires:null },
+    url:"https://link.brawlstars.com/en/voucher/315b3e4f-0fd5-4a31-a5b0-86806f7638fc", added:"2026-12-19", expires:null },
   { game:"brawlstars", cat:"icones", permanent:true, title:"Icône Brawl classique", qrImg:"assets/qr/classic-brawl-profile-icon.png", img:"assets/items/classic-brawl-profile-icon.png",
     url:"https://link.brawlstars.com/en/?action=voucher&code=3484c6d2-9ab5-4eae-878a-4a186fc4e24a", added:"2026-12-19", expires:null },
   { game:"brawlstars", cat:"icones", permanent:true, title:"Icône Kaiju", qrImg:"assets/qr/kaiju-profile-icon.png", img:"assets/items/kaiju-profile-icon.png",
