@@ -70,6 +70,16 @@ h3.sec::after{content:"";flex:1;height:4px;border-radius:4px;background:linear-g
 .acts .btn{flex:1;text-align:center;padding:8px;font-size:.84rem;border-radius:12px}
 .acts .claim{flex:2;background:var(--gold);color:#14123b;border-color:#fff;font-size:1.05rem;box-shadow:0 4px 0 #b88a00}
 .acts .claim:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a00}
+.chk{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--rim);border-radius:14px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:.9rem}
+.chk input{width:20px;height:20px;padding:0;accent-color:var(--c)}
+.vote{display:flex;gap:8px}
+.vote button{flex:1;border-radius:12px;padding:8px;font:inherit;font-weight:800;font-size:.84rem;cursor:pointer;color:#fff;border:2px solid transparent;opacity:.7}
+.vote .up{background:#2563eb}
+.vote .dn{background:#dc2626}
+.vote button.on{opacity:1;border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.35)}
+.qrin img{display:block;width:150px;height:150px}
+.acts{flex-wrap:wrap}
+.acts .claim{flex:1 1 100%}
 .qrrow{display:flex;gap:12px;align-items:flex-start}
 .qrin{background:#fff;padding:8px;border-radius:14px;flex:none;line-height:0}
 .qrcap{font-size:.78rem;color:var(--mut)}
@@ -120,6 +130,7 @@ footer{text-align:center;color:var(--mut);font-size:.78rem;padding:30px 16px 44p
     <input id="q" type="search" placeholder="Rechercher…">
     <a class="btn p" id="store" target="_blank" rel="noopener">Ouvrir le Store</a>
     <a class="btn" id="submit" target="_blank" rel="noopener">➕ Proposer une récompense</a>
+    <label class="chk"><input type="checkbox" id="hideDone"> Masquer celles que j'ai déjà prises</label>
     <button class="btn" id="reset" title="Effacer les récompenses marquées comme réclamées">↺ Réinitialiser</button>
   </div>
 
@@ -158,6 +169,9 @@ let claimed = {};
 try { claimed = JSON.parse(localStorage.getItem("claimed") || "{}"); } catch (e) {}
 const saveClaimed = () => { try { localStorage.setItem("claimed", JSON.stringify(claimed)); } catch (e) {} };
 const key = r => r.game + "|" + r.title + "|" + r.url;
+let votes = {};
+try { votes = JSON.parse(localStorage.getItem("votes") || "{}"); } catch (e) {}
+const saveVotes = () => { try { localStorage.setItem("votes", JSON.stringify(votes)); } catch (e) {} };
 
 const parseDate = s => s ? new Date(s.replace(" ", "T") + (s.length > 10 ? ":00Z" : "T23:59:59Z")) : null;
 const isExpired = r => { const d = parseDate(r.expires); return d && d < new Date(); };
@@ -223,13 +237,14 @@ function card(r, big) {
     cdEl.hidden = false; cdEl.dataset.rep = r.repeat;
     cdEl.dataset.lbl = r.repeat === "daily" ? "Prochain cadeau dans" : "Se renouvelle dans";
   }
-  if (r.qr || (r.steps && r.steps.length)) {
+  if (r.qr || r.qrImg || (r.steps && r.steps.length)) {
     const row = document.createElement("div"); row.className = "qrrow";
-    if (r.qr && typeof QRCode !== "undefined") {
+    if (r.qrImg || (r.qr && typeof QRCode !== "undefined")) {
       const q = document.createElement("div"); q.className = "qrin";
-      new QRCode(q, { text: r.url, width: 112, height: 112, correctLevel: QRCode.CorrectLevel.M });
+      if (r.qrImg) { const im = new Image(); im.src = r.qrImg; im.alt = "QR code : " + r.title; q.append(im); }
+      else new QRCode(q, { text: r.url, width: 112, height: 112, correctLevel: QRCode.CorrectLevel.M });
       const col = document.createElement("div");
-      col.append(q); const cap = document.createElement("div"); cap.className = "qrcap"; cap.style.marginTop = "6px"; cap.textContent = "Scanne pour ouvrir le Store"; col.append(cap);
+      col.append(q); const cap = document.createElement("div"); cap.className = "qrcap"; cap.style.marginTop = "6px"; cap.textContent = r.qrImg ? "Scanne avec ton téléphone" : "Scanne pour ouvrir le Store"; col.append(cap);
       row.append(col);
     }
     if (r.steps && r.steps.length) {
@@ -239,10 +254,21 @@ function card(r, big) {
     }
     el.querySelector(".acts").before(row);
   }
+  if (r.permanent) {
+    const v = document.createElement("div"); v.className = "vote";
+    const cur = votes[k] || 0;
+    const up = document.createElement("button"), dn = document.createElement("button");
+    up.className = "up" + (cur === 1 ? " on" : ""); up.textContent = "👍 Ça marche";
+    dn.className = "dn" + (cur === -1 ? " on" : ""); dn.textContent = "👎 Ça ne marche pas";
+    up.onclick = () => { votes[k] = cur === 1 ? 0 : 1; saveVotes(); render(); };
+    dn.onclick = () => { votes[k] = cur === -1 ? 0 : -1; saveVotes(); render(); };
+    v.append(up, dn); el.querySelector(".acts").before(v);
+  }
+  el.querySelector(".claim").textContent = "Récupérer";
   el.querySelector(".claim").href = r.url;
   el.querySelector(".qr").onclick = () => showQR(r);
   const mk = el.querySelector(".mk");
-  mk.textContent = done ? "✓ Fait" : "Marquer";
+  mk.textContent = done ? "✓ Déjà pris" : "Déjà pris";
   mk.onclick = () => { done ? delete claimed[k] : claimed[k] = 1; saveClaimed(); render(); };
   el.querySelector(".rp").href = issue("Lien cassé : " + r.title, `Jeu : ${g.name}\nRécompense : ${r.title}\nLien : ${r.url}\n\nProblème :`);
   return el;
@@ -256,8 +282,10 @@ function render() {
   $("submit").href = issue("Nouvelle récompense : " + g.name, `Jeu : ${g.name}\nNom :\nLien :\nType (ressources/pin/spray/icône…) :\nDate d'expiration (si connue) :`);
 
   const all = REWARDS.filter(r => r.game === game && (r.title + " " + (r.desc || "")).toLowerCase().includes(q));
-  const active = all.filter(r => !isExpired(r)), exp = all.filter(isExpired);
-  $("hSub").textContent = active.length + " récompense(s) active(s) · " + exp.length + " expirée(s)";
+  const hide = $("hideDone").checked;
+  const live = all.filter(r => !isExpired(r)), exp = all.filter(isExpired);
+  const active = live.filter(r => !(hide && claimed[key(r)])), hidden = live.length - active.length;
+  $("hSub").textContent = active.length + " récompense(s) active(s) · " + exp.length + " expirée(s)" + (hidden ? " · " + hidden + " masquée(s)" : "");
 
   const lim = active.filter(r => r.limited).sort((a, b) => (parseDate(a.expires) || 9e15) - (parseDate(b.expires) || 9e15));
   $("limited").innerHTML = ""; lim.forEach(r => $("limited").appendChild(card(r, true)));
@@ -284,6 +312,13 @@ function render() {
 }
 
 function showQR(r) {
+  if (r.qrImg) {
+    $("qrTitle").textContent = r.title;
+    const b = $("qrBox"); b.innerHTML = "";
+    const im = new Image(); im.src = r.qrImg; im.width = 240; im.height = 240; im.alt = "QR code : " + r.title; b.append(im);
+    $("qrDl").href = r.qrImg; $("qrDl").download = r.qrImg.split("/").pop();
+    $("modal").hidden = false; return;
+  }
   if (typeof QRCode === "undefined") { alert("Le générateur de QR n'a pas pu se charger (connexion ?)."); return; }
   $("qrTitle").textContent = r.title;
   const box = $("qrBox"); box.innerHTML = "";
@@ -355,6 +390,8 @@ function tabs() {
 
 if (GAMES[location.hash.slice(1)]) game = location.hash.slice(1);
 $("q").addEventListener("input", render);
+try { $("hideDone").checked = localStorage.getItem("hideDone") === "1"; } catch (e) {}
+$("hideDone").addEventListener("change", () => { try { localStorage.setItem("hideDone", $("hideDone").checked ? "1" : "0"); } catch (e) {} render(); });
 $("reset").onclick = () => { claimed = {}; saveClaimed(); render(); };
 setInterval(tick, 1000);
 tabs(); render();
