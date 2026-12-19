@@ -2,7 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rewards">
 <title>Récompenses gratuites Supercell — liens, pins, sprays, icônes</title>
 <meta name="description" content="Liens de récompenses gratuites Supercell : ressources, pins, sprays, icônes de profil et cadeaux du Store. Archive des récompenses expirées.">
 <meta name="theme-color" content="#070b1a">
@@ -116,20 +123,30 @@ details p{margin:8px 0 0;color:var(--mut);font-size:.92rem}
 footer{text-align:center;color:var(--mut);font-size:.78rem;padding:30px 16px 44px}
 @media (max-width:560px){.hero{padding:18px;gap:14px}.hero .ic{width:64px;height:64px;font-size:2.2rem}.hero h2{font-size:1.4rem}.mys{flex-direction:column;text-align:center}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.top{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+footer{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
+.mbox p{color:var(--mut);font-size:.92rem;text-align:left;margin:8px 0}
+.mbox .btn{margin-top:12px}
+.top h1{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;border:2px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.cover{--cy:42%;aspect-ratio:2/1;max-height:420px;width:100%;margin-bottom:16px;border-radius:28px;border:2px solid var(--rim);
+ background:var(--panel) url(assets/banner.jpg) center var(--cy)/cover no-repeat;box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.2)}
 </style>
 </head>
 <body>
 <div class="top">
-  <h1>🎁 Récompenses gratuites Supercell</h1>
+  <h1><img class="logo" src="icon-192.png" alt="" width="36" height="36"> Récompenses gratuites Supercell</h1>
   <p>Liens, QR codes et cadeaux du Store — mis à jour à la main, expirations automatiques.</p>
   <nav class="tabs" id="tabs"></nav>
 </div>
 <main>
+  <div class="cover" role="img" aria-label="Personnages Supercell autour du logo et d'un coffre de récompenses"></div>
   <div class="hero"><div class="ic" id="hIc"></div><div><h2 id="hTitle"></h2><small id="hSub"></small></div></div>
   <div class="tools">
     <input id="q" type="search" placeholder="Rechercher…">
     <a class="btn p" id="store" target="_blank" rel="noopener">Ouvrir le Store</a>
     <a class="btn" id="submit" target="_blank" rel="noopener">➕ Proposer une récompense</a>
+    <button class="btn p" id="install" hidden>📲 Installer l'app</button>
     <label class="chk"><input type="checkbox" id="hideDone"> Masquer celles que j'ai déjà prises</label>
     <button class="btn" id="reset" title="Effacer les récompenses marquées comme réclamées">↺ Réinitialiser</button>
   </div>
@@ -153,6 +170,13 @@ footer{text-align:center;color:var(--mut);font-size:.78rem;padding:30px 16px 44p
 </main>
 <footer><div class="soc" id="soc"></div>Site de fans non officiel, non affilié à Supercell. Les jeux, noms et visuels appartiennent à Supercell. <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Politique de contenu de fans</a>.</footer>
 
+<div class="modal" id="help" hidden><div class="mbox">
+  <h4>📲 Installer l'app</h4>
+  <p><b>iPhone / iPad :</b> ouvre le site dans Safari, appuie sur Partager, puis « Sur l'écran d'accueil ».</p>
+  <p><b>Android :</b> menu ⋮ du navigateur, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p>
+  <p><b>Ordinateur :</b> icône d'installation dans la barre d'adresse (Chrome, Edge).</p>
+  <button class="btn p" id="helpClose">OK</button>
+</div></div>
 <div class="modal" id="modal" hidden><div class="mbox">
   <h4 id="qrTitle"></h4><div class="meta">Scanne avec ton téléphone pour ouvrir la récompense</div>
   <div id="qrBox"></div>
@@ -264,7 +288,7 @@ function card(r, big) {
     dn.onclick = () => { votes[k] = cur === -1 ? 0 : -1; saveVotes(); render(); };
     v.append(up, dn); el.querySelector(".acts").before(v);
   }
-  el.querySelector(".claim").textContent = "Récupérer";
+  el.querySelector(".claim").textContent = r.btn || "Récupérer";
   el.querySelector(".claim").href = r.url;
   el.querySelector(".qr").onclick = () => showQR(r);
   const mk = el.querySelector(".mk");
@@ -395,6 +419,20 @@ $("hideDone").addEventListener("change", () => { try { localStorage.setItem("hid
 $("reset").onclick = () => { claimed = {}; saveClaimed(); render(); };
 setInterval(tick, 1000);
 tabs(); render();
+
+// ---- Application installable (PWA) ----
+let deferred = null;
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
+window.addEventListener("appinstalled", () => { $("install").hidden = true; });
+if (!standalone()) $("install").hidden = false;
+$("install").onclick = async () => {
+  if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; }
+  else $("help").hidden = false;
+};
+$("helpClose").onclick = () => $("help").hidden = true;
+$("help").onclick = e => { if (e.target.id === "help") $("help").hidden = true; };
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
 </html>
