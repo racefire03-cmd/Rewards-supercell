@@ -157,6 +157,32 @@ footer{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
 .pbody .note{font-size:.82rem;color:var(--mut);margin:6px 0 0}
 .mbox.wide .acts{margin-top:12px}
 @media (max-width:560px){.hlogo{height:60px;max-width:150px}.bar .t small{display:none}}
+.card.perm .row{min-height:128px}
+.card.perm h4,.card.perm .meta{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.card.perm h4{-webkit-line-clamp:2}
+.card.perm .meta{-webkit-line-clamp:2}
+.card.perm .qrrow{justify-content:center}
+.card.perm .qrrow>div{display:flex;flex-direction:column;align-items:center}
+.card.perm .qrin{width:180px;height:180px;padding:8px;display:grid;place-items:center}
+.card.perm .qrin img{width:164px;height:164px}
+.card.perm .qrcap{text-align:center}
+.card.daily{grid-column:1/-1}
+.dhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dgrid{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:16px;align-items:stretch}
+.dside{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:14px;border-radius:20px;background:rgba(10,8,40,.38);border:2px dashed var(--rim)}
+.dside.y{opacity:.85}
+.dmid{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:16px;border-radius:24px;background:rgba(255,255,255,.05);border:2px solid var(--c);box-shadow:0 0 26px var(--glow)}
+.dlab{font-size:.8rem;color:var(--mut);font-weight:800}
+.dico{position:relative;width:76px;height:76px;border-radius:22px;overflow:hidden;display:grid;place-items:center;font-size:2rem;background:radial-gradient(circle at 30% 18%,color-mix(in srgb,var(--c) 38%,#2f2a85),#16144a);border:3px solid color-mix(in srgb,var(--c) 70%,#fff)}
+.dico.big{width:128px;height:128px;border-radius:32px;font-size:3.4rem}
+.dico img{width:90%;height:90%;object-fit:contain}
+.dico .qm{position:absolute;inset:0;display:grid;place-items:center;font-family:"Lilita One",sans-serif;font-size:2.6rem;color:#fff;text-shadow:0 0 14px var(--c),0 3px 0 rgba(0,0,0,.45)}
+.dico.q .reel{opacity:.45;filter:blur(1px)}
+.dname{font-weight:800;font-size:.92rem}
+.dname.big{font-family:"Lilita One",sans-serif;font-weight:400;font-size:1.55rem;line-height:1.15}
+.dqr{background:#fff;padding:8px;border-radius:14px;line-height:0}
+.dmid .acts{width:100%}
+@media (max-width:700px){.dgrid{grid-template-columns:1fr 1fr}.dmid{grid-column:1/-1;order:-1}}
 </style>
 </head>
 <body>
@@ -242,6 +268,46 @@ function countdown(r) {
 
 const localToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 
+function storeDay(off) {
+  const H = SITE.resetHour == null ? 8 : SITE.resetHour;
+  return new Date(Date.now() - H * 36e5 + (off || 0) * 864e5).toISOString().slice(0, 10);
+}
+
+function dailyCard(r) {
+  const g = GAMES[r.game], H = SITE.resetHour == null ? 8 : SITE.resetHour;
+  const log = (typeof DAILY_LOG !== "undefined" && DAILY_LOG[r.game]) || [];
+  const today = log.find(x => x.date === storeDay(0)), yest = log.find(x => x.date === storeDay(-1));
+  const k = "daily|" + r.game + "|" + storeDay(0), done = !!claimed[k];
+  const all = Object.values(ICONS).map(v => ({ src: v.src, emoji: v.emoji }));
+  const el = document.createElement("div");
+  el.className = "card big daily" + (done ? " done" : "");
+  el.style.setProperty("--c", g.color);
+  el.innerHTML = `<div class="dhead"><span class="badge">Cadeau du jour</span><span class="meta">Supercell Store · change chaque jour à ${String(H).padStart(2, "0")}:00 UTC</span></div>
+    <div class="dgrid">
+      <div class="dside y"><div class="dlab">Hier</div><div class="dico"></div><div class="dname"></div></div>
+      <div class="dmid"><div class="dlab">Aujourd'hui</div><div class="dico big"></div><div class="dname big"></div>
+        <div class="dqr"></div><div class="meta">Scanne pour ouvrir le Store</div>
+        <div class="cd" data-rep="daily" data-lbl="Prochain cadeau dans"></div>
+        <div class="acts"><a class="btn claim" target="_blank" rel="noopener"></a><button class="btn mk"></button><a class="btn rp" target="_blank" rel="noopener">Signaler</a></div></div>
+      <div class="dside t"><div class="dlab">Demain</div><div class="dico q"></div><div class="dname"></div></div>
+    </div>`;
+  const put = (box, e) => { const ic = ICONS[e.icon]; fillIcon(box, e.img || (ic && ic.src), (ic && ic.emoji) || "🎁"); };
+  const [yi, ti, mi] = [".y .dico", ".dmid .dico", ".t .dico"].map(s => el.querySelector(s));
+  if (yest) { put(yi, yest); el.querySelector(".y .dname").textContent = yest.label; }
+  else { yi.textContent = "—"; el.querySelector(".y .dname").textContent = "Non enregistré"; }
+  if (today) { put(ti, today); el.querySelector(".dmid .dname").textContent = today.label; }
+  else { ti.append(reel(all, 128)); el.querySelector(".dmid .dname").textContent = "À découvrir dans le Store"; }
+  mi.append(reel(all, 76)); const q = document.createElement("div"); q.className = "qm"; q.textContent = "?"; mi.append(q);
+  el.querySelector(".t .dname").textContent = "Révélé demain à " + String(H).padStart(2, "0") + ":00 UTC";
+  if (typeof QRCode !== "undefined") new QRCode(el.querySelector(".dqr"), { text: r.url, width: 124, height: 124, correctLevel: QRCode.CorrectLevel.M });
+  else el.querySelector(".dqr").remove();
+  const cl = el.querySelector(".claim"); cl.href = r.url; cl.textContent = r.btn || "Ouvrir le Store";
+  const mk = el.querySelector(".mk"); mk.textContent = done ? "✓ Déjà pris" : "Déjà pris";
+  mk.onclick = () => { done ? delete claimed[k] : claimed[k] = 1; saveClaimed(); render(); };
+  el.querySelector(".rp").href = issue("Lien cassé : cadeau du jour " + g.name, `Jeu : ${g.name}\nLien : ${r.url}\n\nProblème :`);
+  return el;
+}
+
 function setLogo(box, g, cls) {
   box.replaceChildren();
   if (!g.logo) { box.textContent = g.emoji + " " + g.name; return; }
@@ -259,6 +325,7 @@ function fillIcon(box, src, emoji) {
 }
 
 function card(r, big) {
+  if (r.tag === "QUOTIDIEN") return dailyCard(r);
   const g = GAMES[r.game], c = CATS[r.cat] || CATS.autre, k = key(r), done = !!claimed[k];
   const el = document.createElement("div");
   el.className = "card" + (big ? " big" : "") + (done ? " done" : "") + (r.permanent ? " perm" : "");
@@ -352,7 +419,7 @@ function render() {
   const all = REWARDS.filter(r => r.game === game && (r.title + " " + (r.desc || "")).toLowerCase().includes(q));
   const hide = $("hideDone").checked;
   const live = all.filter(r => !isExpired(r)), exp = all.filter(isExpired);
-  const active = live.filter(r => !(hide && claimed[key(r)])), hidden = live.length - active.length;
+  const active = live.filter(r => !(hide && r.tag !== "QUOTIDIEN" && claimed[key(r)])), hidden = live.length - active.length;
   $("hSub").textContent = active.length + " récompense(s) active(s) · " + exp.length + " expirée(s)" + (hidden ? " · " + hidden + " masquée(s)" : "");
 
   const lim = active.filter(r => r.limited).sort((a, b) => (parseDate(a.expires) || 9e15) - (parseDate(b.expires) || 9e15));
