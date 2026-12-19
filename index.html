@@ -137,6 +137,26 @@ footer{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
 .card.perm .row{align-items:center}
 .sec-art{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
+.tab{padding:6px 14px}
+.tab-logo{display:block;height:30px;width:auto;max-width:120px;object-fit:contain}
+.tab.on{background:var(--panel2);border-color:var(--c);color:var(--txt);box-shadow:0 4px 0 var(--dk),0 0 22px var(--glow)}
+.hero .ic.logo{width:auto;height:auto;min-width:0;background:none;border:0;box-shadow:none;font-family:"Lilita One",sans-serif;font-size:1.5rem}
+.hlogo{display:block;height:84px;width:auto;max-width:240px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--c);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 24px var(--glow)}
+.bar[hidden]{display:none}
+.bar img{width:44px;height:44px;border-radius:12px;flex:none}
+.bar .t{flex:1;min-width:0;font-weight:800;line-height:1.2}
+.bar .t small{display:block;color:var(--mut);font-weight:600;font-size:.78rem}
+.bar .btn{padding:8px 12px;font-size:.85rem;flex:none}
+.mbox.wide{max-width:430px;text-align:left}
+.ptabs{display:flex;gap:6px;margin:12px 0 4px}
+.ptabs button{flex:1;padding:8px 4px;border-radius:12px;border:2px solid var(--rim);background:var(--panel);color:var(--txt);font:inherit;font-weight:800;font-size:.84rem;cursor:pointer}
+.ptabs button.on{background:var(--c);color:#14123b;border-color:#fff}
+.pbody ol{margin:8px 0;padding-left:20px;font-size:.9rem;color:var(--mut)}
+.pbody li{margin:6px 0}
+.pbody .note{font-size:.82rem;color:var(--mut);margin:6px 0 0}
+.mbox.wide .acts{margin-top:12px}
+@media (max-width:560px){.hlogo{height:60px;max-width:150px}.bar .t small{display:none}}
 </style>
 </head>
 <body>
@@ -176,13 +196,19 @@ footer{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
 </main>
 <footer><div class="soc" id="soc"></div>Site de fans non officiel, non affilié à Supercell. Les jeux, noms et visuels appartiennent à Supercell. <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Politique de contenu de fans</a>.</footer>
 
-<div class="modal" id="help" hidden><div class="mbox">
-  <h4>📲 Installer l'app</h4>
-  <p><b>iPhone / iPad :</b> ouvre le site dans Safari, appuie sur Partager, puis « Sur l'écran d'accueil ».</p>
-  <p><b>Android :</b> menu ⋮ du navigateur, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p>
-  <p><b>Ordinateur :</b> icône d'installation dans la barre d'adresse (Chrome, Edge).</p>
-  <button class="btn p" id="helpClose">OK</button>
+<div class="modal" id="help" hidden><div class="mbox wide">
+  <h4>📲 Installer l'application</h4>
+  <p class="meta">Accès direct depuis l'écran d'accueil, plein écran, et ça marche aussi sans connexion.</p>
+  <div class="ptabs"><button data-p="android">Android</button><button data-p="ios">iPhone / iPad</button><button data-p="pc">Ordinateur</button></div>
+  <div class="pbody" id="pbody"></div>
+  <div class="acts"><button class="btn p" id="doInstall" hidden>Installer maintenant</button><button class="btn" id="helpClose">Fermer</button></div>
 </div></div>
+<div class="bar" id="bar" hidden>
+  <img src="icon1-192.png" alt="" width="44" height="44">
+  <div class="t">Installe l'application<small>Accès direct, plein écran, hors ligne</small></div>
+  <button class="btn p" id="barInstall">Installer</button>
+  <button class="btn" id="barClose" aria-label="Plus tard">✕</button>
+</div>
 <div class="modal" id="modal" hidden><div class="mbox">
   <h4 id="qrTitle"></h4><div class="meta">Scanne avec ton téléphone pour ouvrir la récompense</div>
   <div id="qrBox"></div>
@@ -215,6 +241,14 @@ function countdown(r) {
 }
 
 const localToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+
+function setLogo(box, g, cls) {
+  box.replaceChildren();
+  if (!g.logo) { box.textContent = g.emoji + " " + g.name; return; }
+  const im = new Image(); im.className = cls; im.alt = g.name;
+  im.onerror = () => box.replaceChildren(document.createTextNode(g.emoji + " " + g.name));
+  im.src = g.logo; box.append(im);
+}
 
 function fillIcon(box, src, emoji) {
   box.textContent = emoji;
@@ -311,7 +345,7 @@ function card(r, big) {
 function render() {
   const g = GAMES[game], q = $("q").value.toLowerCase();
   document.documentElement.style.setProperty("--c", g.color);
-  $("hIc").textContent = g.emoji; $("hTitle").textContent = g.name + " — récompenses gratuites";
+  setLogo($("hIc"), g, "hlogo"); $("hIc").classList.add("logo"); $("hTitle").textContent = "Récompenses gratuites";
   $("store").href = g.store;
   $("submit").href = issue("Nouvelle récompense : " + g.name, `Jeu : ${g.name}\nNom :\nLien :\nType (ressources/pin/spray/icône…) :\nDate d'expiration (si connue) :`);
 
@@ -423,7 +457,7 @@ function tabs() {
   $("tabs").innerHTML = "";
   Object.entries(GAMES).forEach(([k, g]) => {
     const b = document.createElement("button");
-    b.className = "tab" + (k === game ? " on" : ""); b.textContent = g.emoji + " " + g.name;
+    b.className = "tab" + (k === game ? " on" : ""); setLogo(b, g, "tab-logo"); b.title = g.name;
     b.onclick = () => { game = k; location.hash = k; tabs(); render(); };
     $("tabs").appendChild(b);
   });
@@ -440,15 +474,52 @@ tabs(); render();
 // ---- Application installable (PWA) ----
 let deferred = null;
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
-window.addEventListener("appinstalled", () => { $("install").hidden = true; });
-if (!standalone()) $("install").hidden = false;
-$("install").onclick = async () => {
-  if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; }
-  else $("help").hidden = false;
+const UA = navigator.userAgent;
+const PLAT = (/iPad|iPhone|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) ? "ios" : /Android/.test(UA) ? "android" : "pc";
+const STEPS = {
+  android: ["Ouvre le site dans Chrome (ou Edge, Samsung Internet).",
+            "Appuie sur « Installer maintenant », ou sur le menu ⋮ puis « Installer l'application » / « Ajouter à l'écran d'accueil ».",
+            "Confirme : l'icône apparaît sur ton écran d'accueil."],
+  ios: ["Ouvre le site dans Safari (c'est le plus fiable sur iPhone et iPad).",
+        "Appuie sur le bouton Partager (le carré avec une flèche vers le haut).",
+        "Fais défiler et choisis « Sur l'écran d'accueil », puis « Ajouter »."],
+  pc: ["Ouvre le site dans Chrome ou Edge.",
+       "Clique sur l'icône d'installation à droite de la barre d'adresse, ou sur « Installer maintenant ».",
+       "Sinon : menu ⋮ puis « Installer Récompenses Supercell »."]
 };
+const NOTES = {
+  android: "Le navigateur propose parfois l'installation de lui-même : tu peux aussi l'accepter directement.",
+  ios: "Apple ne permet pas au site de lancer l'installation tout seul : il faut passer par Partager.",
+  pc: "Firefox sur ordinateur ne propose pas l'installation de façon fiable : utilise Chrome ou Edge."
+};
+function showPlat(p) {
+  document.querySelectorAll(".ptabs button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  const ol = document.createElement("ol");
+  STEPS[p].forEach(s => { const li = document.createElement("li"); li.textContent = s; ol.append(li); });
+  const n = document.createElement("p"); n.className = "note"; n.textContent = NOTES[p];
+  $("pbody").replaceChildren(ol, n);
+}
+function openHelp(p) { showPlat(p || PLAT); $("doInstall").hidden = !deferred; $("help").hidden = false; }
+async function doInstall() {
+  if (!deferred) { openHelp(); return; }
+  deferred.prompt(); try { await deferred.userChoice; } catch (e) {}
+  deferred = null; $("doInstall").hidden = true; $("bar").hidden = true;
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("doInstall").hidden = false; });
+window.addEventListener("appinstalled", () => { $("install").hidden = true; $("bar").hidden = true; $("help").hidden = true; });
+document.querySelectorAll(".ptabs button").forEach(b => b.onclick = () => showPlat(b.dataset.p));
+$("install").onclick = doInstall;
+$("doInstall").onclick = doInstall;
+$("barInstall").onclick = doInstall;
 $("helpClose").onclick = () => $("help").hidden = true;
 $("help").onclick = e => { if (e.target.id === "help") $("help").hidden = true; };
+$("barClose").onclick = () => { $("bar").hidden = true; try { localStorage.setItem("installDismiss", String(Date.now())); } catch (e) {} };
+if (!standalone()) {
+  $("install").hidden = false;
+  let off = false;
+  try { off = Date.now() - Number(localStorage.getItem("installDismiss") || 0) < 7 * 864e5; } catch (e) {}
+  if (!off) setTimeout(() => { if (!standalone()) $("bar").hidden = false; }, 2000);
+}
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
