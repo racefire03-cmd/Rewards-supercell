@@ -1,0 +1,32 @@
+{
+  "name": "Récompenses Supercell",
+  "short_name": "Rewards",
+  "description": "Liens, QR codes et cadeaux gratuits des jeux Supercell.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "fr",
+  "background_color": "#14123b",
+  "theme_color": "#14123b",
+  "icons": [
+    {
+      "src": "icon1-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon1-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon1-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
