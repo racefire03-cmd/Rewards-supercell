@@ -17,12 +17,10 @@ const SITE = {
 };
 
 const GAMES = {
-  brawlstars:   { name: "Brawl Stars",    emoji: "⭐", color: "#f7c600", store: "https://store.supercell.com/brawlstars" },
-  clashroyale:  { name: "Clash Royale",   emoji: "👑", color: "#3b82f6", store: "https://store.supercell.com/clashroyale" },
-  clashofclans: { name: "Clash of Clans", emoji: "🏰", color: "#e8a23a", store: "https://store.supercell.com/clashofclans" },
-  hayday:       { name: "Hay Day",        emoji: "🌾", color: "#84cc16", store: "https://store.supercell.com/hayday" },
-  boombeach:    { name: "Boom Beach",     emoji: "🏝️", color: "#22b8cf", store: "https://store.supercell.com/boombeach" },
-  squadbusters: { name: "Squad Busters",  emoji: "💥", color: "#a855f7", store: "https://store.supercell.com/squadbusters" }
+  brawlstars:   { name: "Brawl Stars",    emoji: "⭐", color: "#f7c600", logo: "assets/games/brawlstars.png", store: "https://store.supercell.com/brawlstars" },
+  clashroyale:  { name: "Clash Royale",   emoji: "👑", color: "#3b82f6", logo: "assets/games/clashroyale.png", store: "https://store.supercell.com/clashroyale" },
+  clashofclans: { name: "Clash of Clans", emoji: "🏰", color: "#e8a23a", logo: "assets/games/clashofclans.png", store: "https://store.supercell.com/clashofclans" },
+  hayday:       { name: "Hay Day",        emoji: "🌾", color: "#84cc16", logo: "assets/games/hayday.png", store: "https://store.supercell.com/hayday" },
 };
 
 // Catégories affichées (dans cet ordre)
