@@ -1,6 +1,6 @@
 // Service worker : l'app fonctionne hors ligne avec la dernière version vue.
 // Réseau d'abord (les nouveautés arrivent vite), cache en secours.
-const CACHE = "rewards-v2";
+const CACHE = "rewards-v3";
 const PRECACHE = [
   "./",
   "index.html",
@@ -11,6 +11,25 @@ const PRECACHE = [
   "icon1-180.png",
   "icon1-maskable-512.png",
   "assets/banner1.jpg",
+  "assets/items/bulb-pin.png",
+  "assets/items/candle-spray.png",
+  "assets/items/cartoon-skull.png",
+  "assets/items/classic-brawl-profile-icon.png",
+  "assets/items/clown-pin.png",
+  "assets/items/hank-spray.png",
+  "assets/items/kaiju-profile-icon.png",
+  "assets/items/kit-pass.png",
+  "assets/items/m-profile-icon.png",
+  "assets/items/mindblown-skull-pin.png",
+  "assets/items/pizza-planet-profile-icon.png",
+  "assets/items/scroll-spray.png",
+  "assets/items/spike-profile-icon1.png",
+  "assets/items/spike-profile-icon2.png",
+  "assets/items/subway-spray.png",
+  "assets/items/thief-pin.png",
+  "assets/items/thief-pin.webp",
+  "assets/items/thinking-pin.png",
+  "assets/items/white-spray.png",
   "assets/coins.png",
   "assets/gems.png",
   "assets/powerpoints.png",
