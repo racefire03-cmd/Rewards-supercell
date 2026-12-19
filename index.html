@@ -131,6 +131,11 @@ footer{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
 .logo{width:36px;height:36px;border-radius:10px;border:2px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.4)}
 .cover{--cy:42%;aspect-ratio:2/1;max-height:420px;width:100%;margin-bottom:16px;border-radius:28px;border:2px solid var(--rim);
  background:var(--panel) url(assets/banner1.jpg) center var(--cy)/cover no-repeat;box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.2)}
+.thumb{border-radius:24px;background:radial-gradient(circle at 30% 18%,color-mix(in srgb,var(--c) 38%,#2f2a85),#16144a);border:3px solid color-mix(in srgb,var(--c) 70%,#fff)}
+.thumb img{width:90%;height:90%;object-fit:contain}
+.card.perm .thumb{width:96px;height:96px}
+.card.perm .row{align-items:center}
+.sec-art{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 </style>
 </head>
 <body>
@@ -151,7 +156,7 @@ footer{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
     <button class="btn" id="reset" title="Effacer les récompenses marquées comme réclamées">↺ Réinitialiser</button>
   </div>
 
-  <h3 class="sec">⏳ Récompenses limitées</h3>
+  <h3 class="sec"><img class="sec-art" src="assets/items/kit-pass.png" alt="" width="48" height="48"> Récompenses limitées</h3>
   <div class="grid" id="limited"></div>
 
   <h3 class="sec">🔮 Prochaine récompense</h3>
@@ -221,7 +226,7 @@ function fillIcon(box, src, emoji) {
 function card(r, big) {
   const g = GAMES[r.game], c = CATS[r.cat] || CATS.autre, k = key(r), done = !!claimed[k];
   const el = document.createElement("div");
-  el.className = "card" + (big ? " big" : "") + (done ? " done" : "");
+  el.className = "card" + (big ? " big" : "") + (done ? " done" : "") + (r.permanent ? " perm" : "");
   el.style.setProperty("--c", g.color);
   el.innerHTML = `<div class="row"><div class="thumb"></div><div style="flex:1;min-width:0">
       <h4></h4><div class="meta"></div></div></div>
@@ -237,7 +242,7 @@ function card(r, big) {
     th.classList.add("spin");
     th.append(reel(Object.values(ICONS), 72));
   } else {
-    const ic = ICONS[fresh ? dd.icon : r.icon]; fillIcon(th, r.img || (ic && ic.src), (ic && ic.emoji) || c.emoji);
+    const ic = ICONS[fresh ? dd.icon : r.icon]; fillIcon(th, r.anim || r.img || (ic && ic.src), (ic && ic.emoji) || c.emoji);
   }
   el.querySelector("h4").textContent = r.title;
   const perm = !r.expires && !r.limited;
