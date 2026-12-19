@@ -28,6 +28,7 @@ a{color:#7cb0ff}
 <label>Jeu</label><select id="dg"></select>
 <label>Objet</label><select id="di"></select>
 <label>Texte affiché (ex : 50x Bling)</label><input id="dl">
+<label>Jour concerné (laisser vide = aujourd'hui)</label><input id="dd" type="date">
 <button id="dgo">Générer</button>
 <pre id="dout" hidden></pre><button id="dcp" hidden>Copier</button>
 </main>
@@ -49,10 +50,11 @@ $("go").onclick=()=>{
 $("cp").onclick=()=>navigator.clipboard.writeText($("out").textContent).then(()=>$("cp").textContent="Copié ✓");
 Object.entries(GAMES).forEach(([k,g])=>$("dg").add(new Option(g.name,k)));
 Object.keys(ICONS).forEach(k=>$("di").add(new Option(k,k)));
+$("dl").addEventListener("input",()=>{const k=iconFor($("dl").value);if(k)$("di").value=k;});
 $("dgo").onclick=()=>{
   if(!$("dl").value){alert("Écris le texte (ex : 50x Bling)");return}
   const H=(typeof SITE!=="undefined"&&SITE.resetHour!=null)?SITE.resetHour:8;
-  const t=new Date(Date.now()-H*36e5).toISOString().slice(0,10);
+  const t=$("dd").value||new Date(Date.now()-H*36e5).toISOString().slice(0,10);
   $("dout").textContent='    { date:"'+t+'", icon:"'+$("di").value+'", label:'+JSON.stringify($("dl").value.trim())+' },   // '+GAMES[$("dg").value].name;
   $("dout").hidden=false;$("dcp").hidden=false;
 };
