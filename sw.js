@@ -1,6 +1,6 @@
 // Service worker : l'app fonctionne hors ligne avec la dernière version vue.
 // Réseau d'abord (les nouveautés arrivent vite), cache en secours.
-const CACHE = "rewards-v7";
+const CACHE = "rewards-v8";
 const PRECACHE = [
   "./",
   "index.html",
@@ -15,6 +15,12 @@ const PRECACHE = [
   "assets/games/clashroyale.png",
   "assets/games/clashofclans.png",
   "assets/games/hayday.png",
+  "assets/items/coc-gold.png",
+  "assets/items/coc-elixir.png",
+  "assets/items/coc-dark-elixir.png",
+  "assets/items/coc-gems.png",
+  "assets/items/coc-anchor.png",
+  "assets/items/coc-potion.png",
   "assets/items/bulb-pin.png",
   "assets/items/cat-icones.png",
   "assets/items/cat-pins.png",
@@ -45,6 +51,7 @@ const PRECACHE = [
   "assets/bling.png",
   "assets/credits.png",
   "assets/qr/100x-coins.png",
+  "assets/qr/coc-50000-gold.png",
   "assets/qr/500x-coins.png",
   "assets/qr/bulb-pin.png",
   "assets/qr/candle-spray.png",
