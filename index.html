@@ -250,7 +250,13 @@ let game = Object.keys(GAMES)[0];
 let claimed = {};
 try { claimed = JSON.parse(localStorage.getItem("claimed") || "{}"); } catch (e) {}
 const saveClaimed = () => { try { localStorage.setItem("claimed", JSON.stringify(claimed)); } catch (e) {} };
-const key = r => r.game + "|" + r.title + "|" + r.url;
+function withCode(u) {
+  const c = (SITE.creatorCode || "").trim();
+  if (!c || !u) return u;
+  try { const x = new URL(u); if (x.hostname !== "store.supercell.com") return u; x.searchParams.set("boost", c); return x.toString(); } catch (e) { return u; }
+}
+REWARDS.forEach(r => { r.id = r.game + "|" + r.title + "|" + r.url; r.url = withCode(r.url); });
+const key = r => r.id || (r.game + "|" + r.title + "|" + r.url);
 let votes = {};
 try { votes = JSON.parse(localStorage.getItem("votes") || "{}"); } catch (e) {}
 const saveVotes = () => { try { localStorage.setItem("votes", JSON.stringify(votes)); } catch (e) {} };
@@ -414,7 +420,7 @@ function render() {
   const g = GAMES[game], q = $("q").value.toLowerCase();
   document.documentElement.style.setProperty("--c", g.color);
   setLogo($("hIc"), g, "hlogo"); $("hIc").classList.add("logo"); $("hTitle").textContent = "Récompenses gratuites";
-  $("store").href = g.store;
+  $("store").href = withCode(g.store);
   $("submit").href = issue("Nouvelle récompense : " + g.name, `Jeu : ${g.name}\nNom :\nLien :\nType (ressources/pin/spray/icône…) :\nDate d'expiration (si connue) :`);
 
   const all = REWARDS.filter(r => r.game === game && (r.title + " " + (r.desc || "")).toLowerCase().includes(q));
