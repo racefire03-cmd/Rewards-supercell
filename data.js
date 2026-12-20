@@ -41,6 +41,7 @@ const CATS = {
   sprays:     { label: "Sprays",           emoji: "🎨", img: "assets/items/cat-sprays.png" },
   icones:     { label: "Icônes de profil", emoji: "🖼️", img: "assets/items/cat-icones.png" },
   skins:      { label: "Skins",            emoji: "🧥" },
+  decorations: { label: "Décorations",      emoji: "🎄" },
   autre:      { label: "Autre",            emoji: "🎁" }
 };
 
@@ -87,6 +88,25 @@ const REWARDS = [
   { game:"hayday", cat:"autre", limited:true, qr:true, tag:"QUOTIDIEN", repeat:"daily", btn:"Ouvrir le Store", title:"Cadeaux du Store Hay Day",
     desc:"Vérifie la section cadeaux gratuits du Store.",
     url:"https://store.supercell.com/hayday", added:"2026-12-18", expires:null },
+
+  // ---- Hay Day ----
+  { game:"hayday", cat:"ressources", limited:true, qr:true, tag:"MENSUEL", icon:"hddiamond", title:"5x Diamants",
+    desc:"Appuie sur la barre de bonus au bas du Supercell Store et réclame.",
+    btn:"Ouvrir le Store", url:"https://store.supercell.com/hayday", added:"2026-12-01", expires:"2027-01-01 08:00" },
+  { game:"hayday", cat:"ressources", permanent:true, icon:"hdholly", code:"OLPYST3NDR5B", title:"200x Houx", qrImg:"assets/qr/hd-200x-holly.png",
+    url:"https://store.supercell.com/hayday?storeCode=OLPYST3NDR5B", added:"2026-12-17", expires:null },
+  { game:"hayday", cat:"ressources", permanent:true, icon:"hdholly", code:"HAYHOLLYDAYS", title:"100x Houx", qrImg:"assets/qr/hd-100x-holly.png",
+    url:"https://store.supercell.com/hayday?storeCode=HAYHOLLYDAYS", added:"2026-12-02", expires:null },
+  { game:"hayday", cat:"decorations", permanent:true, img:"assets/items/hd-market-feast.png", code:"FESTIVEFEAST", title:"Festin du marché (Market Feast)", qrImg:"assets/qr/hd-market-feast.png",
+    url:"https://store.supercell.com/hayday?storeCode=FESTIVEFEAST", added:"2026-12-11", expires:null },
+  { game:"hayday", cat:"autre", permanent:true, img:"assets/items/hd-crate.png", code:"7BC3TGJK712D", title:"Caisse festive (Festive Crate)", qrImg:"assets/qr/hd-festive-crate.png",
+    url:"https://store.supercell.com/hayday?storeCode=7BC3TGJK712D", added:"2026-12-10", expires:null },
+  { game:"hayday", cat:"decorations", permanent:true, img:"assets/items/hd-carols.png", code:"A2BEK9OPJ123", title:"Chants de Noël (Holiday Carols)", qrImg:"assets/qr/hd-holiday-carols.png",
+    url:"https://store.supercell.com/hayday?storeCode=A2BEK9OPJ123", added:"2026-12-04", expires:null },
+  { game:"hayday", cat:"decorations", permanent:true, img:"assets/items/hd-topiary.png", title:"Topiaire festive rustique (Rustic Festive Topiary)", qrImg:"assets/qr/hd-topiary.png",
+    url:"https://link.haydaygame.com/en/?action=voucher&code=2b9dbb82-d5f3-42ba-94c2-51a5c3ab5746", added:"2026-11-30", expires:null },
+  { game:"hayday", cat:"decorations", permanent:true, img:"assets/items/hd-rhino.png", title:"Rhino à l'ombre (Rhino Shade)", qrImg:"assets/qr/hd-rhino.png",
+    url:"https://link.haydaygame.com/en/?action=voucher&code=f6b530d2-009a-4abf-8fc1-f9e23929e43b", added:"2026-10-31", expires:null },
 
   // ---- Clash of Clans ----
   { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"CADEAU STORE", img:"assets/items/coc-potion.png",
@@ -152,6 +172,11 @@ const REWARDS = [
 //  Clé = jeu, ou "default" pour tous les jeux sans entrée.
 // ============================================================
 const UPCOMING = {
+  hayday: {
+    title: "Prochain cadeau du Store",
+    hint: "Clou, diamants, houx… on ne le connaît que le jour J.",
+    slides: [{icon:"hdnail"},{icon:"hddiamond"},{icon:"hdholly"}]
+  },
   clashofclans: {
     title: "Prochain cadeau du Store",
     hint: "Élixir, élixir noir, or ou 5 gemmes… tiré au sort chaque jour, on ne le sait que le jour J.",
@@ -181,16 +206,21 @@ const ICONS = {
   cocgold:     { src: "assets/items/coc-gold.png",        emoji: "🪙" },
   cocelixir:   { src: "assets/items/coc-elixir.png",      emoji: "💜" },
   cocdark:     { src: "assets/items/coc-dark-elixir.png", emoji: "🖤" },
-  cocgems:     { src: "assets/items/coc-gems.png",        emoji: "💎" }
+  cocgems:     { src: "assets/items/coc-gems.png",        emoji: "💎" },
+  // Hay Day
+  hdnail:      { src: "assets/items/hd-nail.png",    emoji: "🔩" },
+  hdholly:     { src: "assets/items/hd-holly.png",   emoji: "🎄" },
+  hddiamond:   { src: "assets/items/hd-diamond.png", emoji: "💎" }
 };
 
 // Icônes défilant dans le rouleau « casino » du cadeau du jour (par jeu)
 const REEL_ICONS = {
   default:      ["coins", "gems", "powerpoints", "starrdrop", "chaosdrop", "bling", "credits"],
-  clashofclans: ["cocdark", "cocelixir", "cocgold", "cocgems"]
+  clashofclans: ["cocdark", "cocelixir", "cocgold", "cocgems"],
+  hayday:       ["hdnail", "hddiamond", "hdholly"]
 };
 // Même mot, image différente selon le jeu (ex. « gold » -> pièces Brawl Stars ou or Clash of Clans)
-const GAME_ICONS = { clashofclans: { coins: "cocgold", gems: "cocgems" } };
+const GAME_ICONS = { clashofclans: { coins: "cocgold", gems: "cocgems" }, hayday: { gems: "hddiamond" } };
 
 // ============================================================
 //  CADEAUX QUOTIDIENS DU STORE — un journal par jeu
@@ -207,6 +237,9 @@ const DAILY_LOG = {
   ],
   clashofclans: [
     { date:"2026-12-20", icon:"cocgems", label:"5x Gemmes" }
+  ],
+  hayday: [
+    { date:"2026-12-20", icon:"hdnail", label:"1x Clou" }
   ]
 };
 
@@ -218,13 +251,15 @@ function iconFor(label, game) {
   const s = (label || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (/dark ?elixir|elixir noir|elixir sombre/.test(s)) return "cocdark";
   if (/elixir/.test(s)) return "cocelixir";
+  if (/\bnails?\b|\bclous?\b/.test(s)) return "hdnail";
+  if (/holly|houx/.test(s)) return "hdholly";
   const R = [
     ["powerpoints", /power ?points?|points? de pouvoir|\bpp\b|ppxp/],
     ["chaosdrop",   /chaos ?drop/],
     ["starrdrop",   /starr? ?drop/],
     ["bling",       /bling/],
     ["credits",     /credit/],
-    ["gems",        /\bgems?\b|gemmes?|diamant/],
+    ["gems",        /\bgems?\b|gemmes?|diamants?|diamonds?/],
     ["coins",       /\bcoins?\b|pieces?|\bgold\b|\bor\b/]
   ];
   let k = null;
