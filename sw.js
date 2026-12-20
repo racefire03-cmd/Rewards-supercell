@@ -1,6 +1,6 @@
 // Service worker : l'app fonctionne hors ligne avec la dernière version vue.
 // Réseau d'abord (les nouveautés arrivent vite), cache en secours.
-const CACHE = "rewards-v8";
+const CACHE = "rewards-v9";
 const PRECACHE = [
   "./",
   "index.html",
@@ -21,6 +21,10 @@ const PRECACHE = [
   "assets/items/coc-gems.png",
   "assets/items/coc-anchor.png",
   "assets/items/coc-potion.png",
+  "assets/items/creator-bea.webp",
+  "assets/items/creator-bea.png",
+  "assets/items/creator-spray.png",
+  "assets/items/creator-trusted.png",
   "assets/items/bulb-pin.png",
   "assets/items/cat-icones.png",
   "assets/items/cat-pins.png",
