@@ -1,6 +1,6 @@
 // Service worker : l'app fonctionne hors ligne avec la dernière version vue.
 // Réseau d'abord (les nouveautés arrivent vite), cache en secours.
-const CACHE = "rewards-v9";
+const CACHE = "rewards-v10";
 const PRECACHE = [
   "./",
   "index.html",
@@ -25,6 +25,14 @@ const PRECACHE = [
   "assets/items/creator-bea.png",
   "assets/items/creator-spray.png",
   "assets/items/creator-trusted.png",
+  "assets/items/hd-nail.png",
+  "assets/items/hd-holly.png",
+  "assets/items/hd-diamond.png",
+  "assets/items/hd-topiary.png",
+  "assets/items/hd-rhino.png",
+  "assets/items/hd-market-feast.png",
+  "assets/items/hd-crate.png",
+  "assets/items/hd-carols.png",
   "assets/items/bulb-pin.png",
   "assets/items/cat-icones.png",
   "assets/items/cat-pins.png",
@@ -54,6 +62,13 @@ const PRECACHE = [
   "assets/chaosdrop.png",
   "assets/bling.png",
   "assets/credits.png",
+  "assets/qr/hd-topiary.png",
+  "assets/qr/hd-rhino.png",
+  "assets/qr/hd-200x-holly.png",
+  "assets/qr/hd-100x-holly.png",
+  "assets/qr/hd-market-feast.png",
+  "assets/qr/hd-festive-crate.png",
+  "assets/qr/hd-holiday-carols.png",
   "assets/qr/100x-coins.png",
   "assets/qr/coc-50000-gold.png",
   "assets/qr/500x-coins.png",
