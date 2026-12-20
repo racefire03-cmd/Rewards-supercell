@@ -5,6 +5,9 @@ const SITE = {
   name: "Supercell Rewards",
   repo: "TON-PSEUDO/TON-DEPOT",  // pour les boutons « Proposer » et « Signaler » (issues GitHub)
   // Tes réseaux : mets ton lien dans url (laisse "" pour masquer)
+  // Ton code créateur Supercell (facultatif). S'il est rempli, il est ajouté à tous les liens et QR du Store
+  // (ex. "moncode"). Il sert seulement à te soutenir lors d'un achat : les cadeaux gratuits ne dépendent pas d'un code.
+  creatorCode: "",
   resetHour: 8,   // heure UTC du renouvellement (quotidien et mensuel) : à ajuster si besoin
   socials: [
     { name: "YouTube",   emoji: "▶️", url: "" },
@@ -81,8 +84,11 @@ const REWARDS = [
   { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"CADEAU STORE", img:"assets/items/coc-potion.png",
     title:"1x Potion de ressources", desc:"Appuie sur la barre de bonus au bas de la boutique Supercell et réclame.",
     btn:"Ouvrir le Store", url:"https://store.supercell.com/clashofclans", added:"2026-12-01", expires:"2027-01-01 08:00" },
-  { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"CADEAU STORE", img:"assets/items/coc-anchor.png",
-    title:"1x Ancre retirée (Retired Anchor)", desc:"Cadeau du Supercell Store.",
+  { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"BONUS STORE", img:"assets/items/coc-anchor.png",
+    title:"1x Ancre retirée (Retired Anchor)", desc:"Cadeau obtenu en installant le Store de Clash of Clans sur ton écran d'accueil.",
+    steps:["Scanne le QR ou ouvre le Store, connecte-toi avec ton Supercell ID.",
+           "iPhone : Safari › Partager › Sur l'écran d'accueil. Android : Chrome › ⋮ › Ajouter à l'écran d'accueil.",
+           "Ouvre la nouvelle icône du Store et prends l'ancre."],
     btn:"Ouvrir le Store", url:"https://store.supercell.com/clashofclans", added:"2026-12-20", expires:"2027-01-19 08:00" },
   { game:"clashofclans", cat:"ressources", permanent:true, icon:"cocgold", title:"50 000x Or", qrImg:"assets/qr/coc-50000-gold.png",
     url:"https://link.clashofclans.com/en/?action=voucher&code=c1929e8e-e495-4096-a859-84008ba2209a", added:"2026-05-01", expires:null },
