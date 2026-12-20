@@ -278,7 +278,8 @@ function dailyCard(r) {
   const log = (typeof DAILY_LOG !== "undefined" && DAILY_LOG[r.game]) || [];
   const today = log.find(x => x.date === storeDay(0)), yest = log.find(x => x.date === storeDay(-1));
   const k = "daily|" + r.game + "|" + storeDay(0), done = !!claimed[k];
-  const all = Object.values(ICONS).map(v => ({ src: v.src, emoji: v.emoji }));
+  const keys = (typeof REEL_ICONS !== "undefined" && (REEL_ICONS[r.game] || REEL_ICONS.default)) || Object.keys(ICONS);
+  const all = keys.map(k => ICONS[k]).filter(Boolean).map(v => ({ src: v.src, emoji: v.emoji }));
   const el = document.createElement("div");
   el.className = "card big daily" + (done ? " done" : "");
   el.style.setProperty("--c", g.color);
@@ -291,7 +292,7 @@ function dailyCard(r) {
         <div class="acts"><a class="btn claim" target="_blank" rel="noopener"></a><button class="btn mk"></button><a class="btn rp" target="_blank" rel="noopener">Signaler</a></div></div>
       <div class="dside t"><div class="dlab">Demain</div><div class="dico q"></div><div class="dname"></div></div>
     </div>`;
-  const put = (box, e) => { const ic = ICONS[e.icon || (typeof iconFor === "function" && iconFor(e.label))]; fillIcon(box, e.img || (ic && ic.src), (ic && ic.emoji) || "🎁"); };
+  const put = (box, e) => { const ic = ICONS[e.icon || (typeof iconFor === "function" && iconFor(e.label, r.game))]; fillIcon(box, e.img || (ic && ic.src), (ic && ic.emoji) || "🎁"); };
   const [yi, ti, mi] = [".y .dico", ".dmid .dico", ".t .dico"].map(s => el.querySelector(s));
   if (yest) { put(yi, yest); el.querySelector(".y .dname").textContent = yest.label; }
   else { yi.textContent = "—"; el.querySelector(".y .dname").textContent = "Non enregistré"; }
@@ -422,7 +423,7 @@ function render() {
   const active = live.filter(r => !(hide && r.tag !== "QUOTIDIEN" && claimed[key(r)])), hidden = live.length - active.length;
   $("hSub").textContent = active.length + " récompense(s) active(s) · " + exp.length + " expirée(s)" + (hidden ? " · " + hidden + " masquée(s)" : "");
 
-  const lim = active.filter(r => r.limited).sort((a, b) => (parseDate(a.expires) || 9e15) - (parseDate(b.expires) || 9e15));
+  const lim = active.filter(r => r.limited).sort((a, b) => ((a.tag === "QUOTIDIEN" ? 0 : 1) - (b.tag === "QUOTIDIEN" ? 0 : 1)) || ((parseDate(a.expires) || 9e15) - (parseDate(b.expires) || 9e15)));
   $("limited").innerHTML = ""; lim.forEach(r => $("limited").appendChild(card(r, true)));
   if (!lim.length) $("limited").innerHTML = '<div class="empty">Aucune récompense limitée pour le moment.</div>';
 
