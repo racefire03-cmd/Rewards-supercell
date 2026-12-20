@@ -50,7 +50,7 @@ $("go").onclick=()=>{
 $("cp").onclick=()=>navigator.clipboard.writeText($("out").textContent).then(()=>$("cp").textContent="Copié ✓");
 Object.entries(GAMES).forEach(([k,g])=>$("dg").add(new Option(g.name,k)));
 Object.keys(ICONS).forEach(k=>$("di").add(new Option(k,k)));
-$("dl").addEventListener("input",()=>{const k=iconFor($("dl").value);if(k)$("di").value=k;});
+$("dl").addEventListener("input",()=>{const k=iconFor($("dl").value,$("dg").value);if(k)$("di").value=k;});
 $("dgo").onclick=()=>{
   if(!$("dl").value){alert("Écris le texte (ex : 50x Bling)");return}
   const H=(typeof SITE!=="undefined"&&SITE.resetHour!=null)?SITE.resetHour:8;
