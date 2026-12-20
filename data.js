@@ -77,6 +77,16 @@ const REWARDS = [
     desc:"Vérifie la section cadeaux gratuits du Store.",
     url:"https://store.supercell.com/hayday", added:"2026-12-18", expires:null },
 
+  // ---- Clash of Clans ----
+  { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"CADEAU STORE", img:"assets/items/coc-potion.png",
+    title:"1x Potion de ressources", desc:"Appuie sur la barre de bonus au bas de la boutique Supercell et réclame.",
+    btn:"Ouvrir le Store", url:"https://store.supercell.com/clashofclans", added:"2026-12-01", expires:"2027-01-01 08:00" },
+  { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"CADEAU STORE", img:"assets/items/coc-anchor.png",
+    title:"1x Ancre retirée (Retired Anchor)", desc:"Cadeau du Supercell Store.",
+    btn:"Ouvrir le Store", url:"https://store.supercell.com/clashofclans", added:"2026-12-20", expires:"2027-01-19 08:00" },
+  { game:"clashofclans", cat:"ressources", permanent:true, icon:"cocgold", title:"50 000x Or", qrImg:"assets/qr/coc-50000-gold.png",
+    url:"https://link.clashofclans.com/en/?action=voucher&code=c1929e8e-e495-4096-a859-84008ba2209a", added:"2026-05-01", expires:null },
+
   // ---- Ressources permanentes ----
   { game:"brawlstars", cat:"ressources", permanent:true, icon:"coins", title:"500x Pièces", qrImg:"assets/qr/500x-coins.png",
     url:"https://link.brawlstars.com/en/voucher/24321637-3978-4f14-a258-a1a713d17213", added:"2026-03-28", expires:null },
@@ -128,6 +138,11 @@ const REWARDS = [
 //  Clé = jeu, ou "default" pour tous les jeux sans entrée.
 // ============================================================
 const UPCOMING = {
+  clashofclans: {
+    title: "Prochain cadeau du Store",
+    hint: "Élixir, élixir noir, or ou 5 gemmes… tiré au sort chaque jour, on ne le sait que le jour J.",
+    slides: [{icon:"cocdark"},{icon:"cocelixir"},{icon:"cocgold"},{icon:"cocgems"}]
+  },
   default: {
     title: "Prochaine récompense",
     hint: "Un nouveau cadeau du Store arrive bientôt… reviens vérifier chaque jour !",
@@ -147,8 +162,21 @@ const ICONS = {
   starrdrop:   { src: "assets/starrdrop.png",   emoji: "🌟" },
   chaosdrop:   { src: "assets/chaosdrop.png",   emoji: "🎲" },
   bling:       { src: "assets/bling.png",       emoji: "✨" },
-  credits:     { src: "assets/credits.png",     emoji: "🎟️" }
+  credits:     { src: "assets/credits.png",     emoji: "🎟️" },
+  // Clash of Clans
+  cocgold:     { src: "assets/items/coc-gold.png",        emoji: "🪙" },
+  cocelixir:   { src: "assets/items/coc-elixir.png",      emoji: "💜" },
+  cocdark:     { src: "assets/items/coc-dark-elixir.png", emoji: "🖤" },
+  cocgems:     { src: "assets/items/coc-gems.png",        emoji: "💎" }
 };
+
+// Icônes défilant dans le rouleau « casino » du cadeau du jour (par jeu)
+const REEL_ICONS = {
+  default:      ["coins", "gems", "powerpoints", "starrdrop", "chaosdrop", "bling", "credits"],
+  clashofclans: ["cocdark", "cocelixir", "cocgold", "cocgems"]
+};
+// Même mot, image différente selon le jeu (ex. « gold » -> pièces Brawl Stars ou or Clash of Clans)
+const GAME_ICONS = { clashofclans: { coins: "cocgold", gems: "cocgems" } };
 
 // ============================================================
 //  CADEAUX QUOTIDIENS DU STORE — un journal par jeu
@@ -156,10 +184,37 @@ const ICONS = {
 //  « Aujourd'hui » et « Hier » sont lus ici ; « Demain » reste mystère (on ne le connaît que le jour J).
 //  Le plus simple : admin.html → « Récompense du jour », puis colle la ligne en haut de la liste du jeu.
 //  icon : clé de ICONS (coins, gems, powerpoints, starrdrop, chaosdrop, bling, credits)
+//         (facultatif : sans icon, l'image est devinée depuis le texte, ex. « 100 gold » -> pièces)
 // ============================================================
 const DAILY_LOG = {
   brawlstars: [
     { date:"2026-12-19", icon:"powerpoints", label:"100x Points de pouvoir" },
     { date:"2026-12-18", icon:"bling", label:"150x Bling" }
+  ],
+  clashofclans: [
+    { date:"2026-12-20", icon:"cocgems", label:"5x Gemmes" }
   ]
 };
+
+// ============================================================
+//  DEVINE L'IMAGE À PARTIR DU TEXTE (ex : « 100 gold » -> pièces)
+//  Utilisé quand une ligne de DAILY_LOG n'a pas de champ icon.
+// ============================================================
+function iconFor(label, game) {
+  const s = (label || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (/dark ?elixir|elixir noir|elixir sombre/.test(s)) return "cocdark";
+  if (/elixir/.test(s)) return "cocelixir";
+  const R = [
+    ["powerpoints", /power ?points?|points? de pouvoir|\bpp\b|ppxp/],
+    ["chaosdrop",   /chaos ?drop/],
+    ["starrdrop",   /starr? ?drop/],
+    ["bling",       /bling/],
+    ["credits",     /credit/],
+    ["gems",        /\bgems?\b|gemmes?|diamant/],
+    ["coins",       /\bcoins?\b|pieces?|\bgold\b|\bor\b/]
+  ];
+  let k = null;
+  for (const [key, re] of R) if (re.test(s)) { k = key; break; }
+  const m = GAME_ICONS[game];
+  return (m && m[k]) || k;
+}
