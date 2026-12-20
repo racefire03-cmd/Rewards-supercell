@@ -8,6 +8,14 @@ const SITE = {
   // Ton code créateur Supercell (facultatif). S'il est rempli, il est ajouté à tous les liens et QR du Store
   // (ex. "moncode"). Il sert seulement à te soutenir lors d'un achat : les cadeaux gratuits ne dépendent pas d'un code.
   creatorCode: "",
+  // Bandeau créateur (en haut du site). Laisse url vide pour le masquer.
+  creator: {
+    name: "fire_bs2",                       // affiché sur la plaque de Bea
+    url: "https://www.twitch.tv/fire_bs2",  // ouvert au clic sur le bandeau
+    platform: "Twitch",
+    title: "Rejoins-moi en direct",
+    tagline: "Passe me voir sur Twitch !"
+  },
   resetHour: 8,   // heure UTC du renouvellement (quotidien et mensuel) : à ajuster si besoin
   socials: [
     { name: "YouTube",   emoji: "▶️", url: "" },
