@@ -42,6 +42,9 @@ const CATS = {
   icones:     { label: "Icônes de profil", emoji: "🖼️", img: "assets/items/cat-icones.png" },
   skins:      { label: "Skins",            emoji: "🧥" },
   decorations: { label: "Décorations",      emoji: "🎄" },
+  emotes:     { label: "Émotes",           emoji: "😎" },
+  banners:    { label: "Bannières",        emoji: "🚩" },
+  coffres:    { label: "Coffres",          emoji: "🧰" },
   autre:      { label: "Autre",            emoji: "🎁" }
 };
 
@@ -79,15 +82,57 @@ const REWARDS = [
            "iPhone : Safari › Partager › Sur l'écran d'accueil. Android : Chrome › ⋮ › Ajouter à l'écran d'accueil.",
            "Ouvre la nouvelle icône du Store et prends le cadeau."],
     url:"https://store.supercell.com/brawlstars", added:"2026-12-19", expires:null },
-  { game:"clashroyale", cat:"autre", limited:true, qr:true, tag:"QUOTIDIEN", repeat:"daily", btn:"Ouvrir le Store", title:"Cadeaux du Store Clash Royale",
-    desc:"Vérifie la section cadeaux gratuits du Store.",
-    url:"https://store.supercell.com/clashroyale", added:"2026-12-18", expires:null },
+  { game:"clashroyale", cat:"autre", limited:true, qr:true, tag:"HEBDO", btn:"Ouvrir le Store", title:"Cadeau de la semaine du Store",
+    desc:"Va dans le Store de Clash Royale pour voir le cadeau de cette semaine.",
+    url:"https://store.supercell.com/clashroyale", added:"2026-12-21", expires:null },
   { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"QUOTIDIEN", repeat:"daily", btn:"Ouvrir le Store", title:"Cadeaux du Store Clash of Clans",
     desc:"Vérifie la section cadeaux gratuits du Store.",
     url:"https://store.supercell.com/clashofclans", added:"2026-12-18", expires:null },
   { game:"hayday", cat:"autre", limited:true, qr:true, tag:"QUOTIDIEN", repeat:"daily", btn:"Ouvrir le Store", title:"Cadeaux du Store Hay Day",
     desc:"Vérifie la section cadeaux gratuits du Store.",
     url:"https://store.supercell.com/hayday", added:"2026-12-18", expires:null },
+
+  // ---- Clash Royale ----
+  { game:"clashroyale", cat:"coffres", limited:true, tag:"BONUS STORE", img:"assets/items/cr-2star-magic-chest.png", title:"Coffre magique 2 étoiles (2 Star Magic Chest)", qrImg:"assets/qr/cr-2star-magic-chest.png",
+    desc:"Appuie sur la barre de bonus au bas du Supercell Store et réclame.", btn:"Ouvrir le Store",
+    url:"https://store.supercell.com/clashroyale", added:"2026-11-02", expires:null },
+  { game:"clashroyale", cat:"banners", limited:true, tag:"BONUS STORE", img:"assets/items/cr-barbarians-banner.png", title:"Set de bannière des Barbares (Barbarians Banner Set)", qrImg:"assets/qr/cr-barbarians-banner.png",
+    desc:"Appuie sur la barre de bonus au bas du Supercell Store et réclame.", btn:"Ouvrir le Store",
+    url:"https://store.supercell.com/clashroyale", added:"2026-12-21", expires:null },
+  { game:"clashroyale", cat:"coffres", permanent:true, img:"assets/items/cr-magic-lucky-chest-dec26.png", title:"1x Coffre magique chanceux (déc. 2026)", qrImg:"assets/qr/cr-magic-lucky-chest-dec26.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=a698a593-6559-4693-a7fa-563727e01f51", added:"2026-12-17", expires:null },
+  { game:"clashroyale", cat:"coffres", permanent:true, img:"assets/items/cr-magic-lucky-chest-nov26.png", title:"1x Coffre magique chanceux (nov. 2026)", qrImg:"assets/qr/cr-magic-lucky-chest-nov26.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=15d08624-6a7c-49b5-940b-54e1127659c4", added:"2026-11-20", expires:null },
+  { game:"clashroyale", cat:"ressources", permanent:true, icon:"crgold", img:"assets/items/cr-gold-1000.png", title:"1000x Or", qrImg:"assets/qr/cr-gold-1000.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=2c13ee10-68de-4cc6-940e-57cfb9aebb0c", added:"2026-01-28", expires:null },
+  { game:"clashroyale", cat:"emotes", permanent:true, img:"assets/items/cr-electro-giant.png", title:"Émote Électro-Géant qui regarde (Electro Giant Peek)", qrImg:"assets/qr/cr-electro-giant.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=7e43c296-949e-4e35-8e11-1096e1ddb535", added:"2026-10-18", expires:null },
+  { game:"clashroyale", cat:"emotes", permanent:true, img:"assets/items/cr-princess-evo.png", title:"Émote Princesse évolution (Princess Evo)", qrImg:"assets/qr/cr-princess-evo.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=946d6edb-b658-496e-99ef-157e410846e7", added:"2026-05-21", expires:null },
+  { game:"clashroyale", cat:"emotes", permanent:true, img:"assets/items/cr-boo.png", title:"Émote Boo", qrImg:"assets/qr/cr-boo.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=bf578c2b-bc44-4312-8c61-5e513b6fb817", added:"2026-01-28", expires:null },
+  { game:"clashroyale", cat:"emotes", permanent:true, img:"assets/items/cr-skeleton-shield.png", title:"Émote Squelette et bouclier (Skeleton Shield Bang)", qrImg:"assets/qr/cr-skeleton-shield.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=6884f0e3-367c-4449-93ef-fb4e17ac55a1", added:"2026-02-24", expires:null },
+  { game:"clashroyale", cat:"banners", permanent:true, img:"assets/items/cr-snowglobe.png", title:"Set de bannière Boule à neige (Snowglobe)", qrImg:"assets/qr/cr-snowglobe.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=c3696acf-ccbc-4fb9-b024-e520af0d66e1", added:"2026-11-26", expires:null },
+  { game:"clashroyale", cat:"banners", permanent:true, img:"assets/items/cr-kiss-cup.png", title:"Set de bannière Embrasse la coupe (Kiss the Cup)", qrImg:"assets/qr/cr-kiss-cup.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=a022bc73-20fc-4cb8-bccb-34359bd7533d", added:"2026-10-23", expires:null },
+  { game:"clashroyale", cat:"banners", permanent:true, img:"assets/items/cr-movie.png", title:"Set de bannière Cinéma (Movie)", qrImg:"assets/qr/cr-movie.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=691d20f2-fb4c-4193-b820-d96f517ae781", added:"2026-09-29", expires:null },
+  { game:"clashroyale", cat:"banners", permanent:true, img:"assets/items/cr-ice-wizard.png", title:"Set de bannière Héros Sorcier de glace (Hero Ice Wizard)", qrImg:"assets/qr/cr-ice-wizard.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=0bf05679-0b49-4197-b42f-2ce53a4c79b8", added:"2026-08-29", expires:null },
+  { game:"clashroyale", cat:"banners", permanent:true, img:"assets/items/cr-berserker.png", title:"Bannière Héros Berserker (Hero Berserker)", qrImg:"assets/qr/cr-berserker.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=02873bc1-970b-47f4-996d-e973559464f6", added:"2026-07-27", expires:null },
+  { game:"clashroyale", cat:"banners", permanent:true, img:"assets/items/cr-ronin.png", title:"Bannière Ronin", qrImg:"assets/qr/cr-ronin.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=819f7582-9242-444a-a6bf-9ea3efa913e3", added:"2026-06-27", expires:null },
+  { game:"clashroyale", cat:"banners", permanent:true, img:"assets/items/cr-fly-hog-frame.png", title:"Cadre de bannière Cochon volant (Fly Hog Frame)", qrImg:"assets/qr/cr-fly-hog-frame.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=f49b8488-8068-4b1a-8f9f-57e1517f2f5a", added:"2026-01-28", expires:null },
+  { game:"clashroyale", cat:"banners", permanent:true, img:"assets/items/cr-fly-hog-deco.png", title:"Décoration de bannière Cochon volant (Fly Hog Decoration)", qrImg:"assets/qr/cr-fly-hog-deco.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=80486871-5620-4237-83fb-42174ddc8a83", added:"2026-01-28", expires:null },
+  { game:"clashroyale", cat:"banners", permanent:true, img:"assets/items/cr-jojo-musketeer.png", title:"Bannière Mousquetaire Jojo (Jojo Musketeer)", qrImg:"assets/qr/cr-jojo-musketeer.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=94158c89-9f24-4d8c-8694-76eb087caef2", added:"2026-01-28", expires:null },
+  { game:"clashroyale", cat:"banners", permanent:true, img:"assets/items/cr-clash-animals.png", title:"Bannière Animaux de Clash (Clash Animals)", qrImg:"assets/qr/cr-clash-animals.png",
+    url:"https://link.clashroyale.com/en/?action=voucher&code=856a823c-c920-42f5-993a-c68d75ab02c7", added:"2026-04-27", expires:null },
 
   // ---- Hay Day ----
   { game:"hayday", cat:"ressources", limited:true, qr:true, tag:"MENSUEL", icon:"hddiamond", title:"5x Diamants",
@@ -172,6 +217,11 @@ const REWARDS = [
 //  Clé = jeu, ou "default" pour tous les jeux sans entrée.
 // ============================================================
 const UPCOMING = {
+  clashroyale: {
+    title: "Prochaine récompense",
+    hint: "Émotes, bannières, coffres ou or : une nouvelle récompense arrive régulièrement, reviens vérifier.",
+    slides: [{img:"assets/items/cr-gold-1000.png"},{img:"assets/items/cr-magic-lucky-chest-dec26.png"},{img:"assets/items/cr-boo.png"},{img:"assets/items/cr-princess-evo.png"},{img:"assets/items/cr-electro-giant.png"},{img:"assets/items/cr-skeleton-shield.png"}]
+  },
   hayday: {
     title: "Prochain cadeau du Store",
     hint: "Clou, diamants, houx… on ne le connaît que le jour J.",
@@ -210,17 +260,21 @@ const ICONS = {
   // Hay Day
   hdnail:      { src: "assets/items/hd-nail.png",    emoji: "🔩" },
   hdholly:     { src: "assets/items/hd-holly.png",   emoji: "🎄" },
-  hddiamond:   { src: "assets/items/hd-diamond.png", emoji: "💎" }
+  hddiamond:   { src: "assets/items/hd-diamond.png", emoji: "💎" },
+  // Clash Royale
+  crgold:      { src: "assets/items/cr-gold-1000.png",             emoji: "🪙" },
+  crchest:     { src: "assets/items/cr-magic-lucky-chest-dec26.png", emoji: "🧰" }
 };
 
 // Icônes défilant dans le rouleau « casino » du cadeau du jour (par jeu)
 const REEL_ICONS = {
   default:      ["coins", "gems", "powerpoints", "starrdrop", "chaosdrop", "bling", "credits"],
   clashofclans: ["cocdark", "cocelixir", "cocgold", "cocgems"],
-  hayday:       ["hdnail", "hddiamond", "hdholly"]
+  hayday:       ["hdnail", "hddiamond", "hdholly"],
+  clashroyale:  ["crgold", "crchest"]
 };
 // Même mot, image différente selon le jeu (ex. « gold » -> pièces Brawl Stars ou or Clash of Clans)
-const GAME_ICONS = { clashofclans: { coins: "cocgold", gems: "cocgems" }, hayday: { gems: "hddiamond" } };
+const GAME_ICONS = { clashofclans: { coins: "cocgold", gems: "cocgems" }, hayday: { gems: "hddiamond" }, clashroyale: { coins: "crgold" } };
 
 // ============================================================
 //  CADEAUX QUOTIDIENS DU STORE — un journal par jeu
@@ -253,6 +307,7 @@ function iconFor(label, game) {
   if (/elixir/.test(s)) return "cocelixir";
   if (/\bnails?\b|\bclous?\b/.test(s)) return "hdnail";
   if (/holly|houx/.test(s)) return "hdholly";
+  if (/\bchests?\b|coffres?/.test(s)) return "crchest";
   const R = [
     ["powerpoints", /power ?points?|points? de pouvoir|\bpp\b|ppxp/],
     ["chaosdrop",   /chaos ?drop/],
