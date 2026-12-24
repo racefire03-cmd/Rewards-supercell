@@ -57,7 +57,8 @@ const CATS = {
 //  added   : "AAAA-MM-JJ"
 //  expires : "AAAA-MM-JJ HH:MM" (UTC) ou null
 //  limited : true => mis en avant en haut (récompenses limitées)
-//  permanent:true => récompense qui ne disparaît jamais ; qrImg : image de QR code à afficher
+//  permanent:true => récompense qui ne disparaît jamais ; le QR est dessiné par le site avec l'image de la récompense au centre
+//  (qrImg = image de QR de secours, facultative)
 //  img : image de la récompense (cadre carré) ; anim : image animée (WebP) qui remplace img
 //  desc    : texte court (optionnel)    img : URL d'image (optionnel)
 //  example : true => badge EXEMPLE (supprime-le sur tes vraies entrées)
@@ -322,3 +323,24 @@ function iconFor(label, game) {
   const m = GAME_ICONS[game];
   return (m && m[k]) || k;
 }
+
+// ============================================================
+//  IMAGES EN TÊTE DE CATÉGORIE, PAR JEU (remplacent l'emoji de la catégorie)
+//  clé = jeu puis catégorie ; sans entrée, l'image de CATS (ou l'emoji) est utilisée
+// ============================================================
+const CAT_IMGS = {
+  clashroyale: {
+    emotes:     "assets/items/cat-cr-emotes.png",
+    banners:    "assets/items/cat-cr-banners.png",
+    coffres:    "assets/items/cat-cr-coffres.png",
+    ressources: "assets/items/cat-cr-ressources.png"
+  },
+  clashofclans: {
+    ressources: "assets/items/cat-coc-ressources.png"
+  },
+  hayday: {
+    decorations: "assets/items/cat-hd-decorations.png",
+    autre:       "assets/items/cat-hd-autre.png",
+    ressources:  "assets/items/cat-hd-ressources.png"
+  }
+};
