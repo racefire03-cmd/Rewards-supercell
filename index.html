@@ -222,6 +222,9 @@ footer{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
 .card.perm>.acts{grid-area:acts}
 .card.perm>.vote{grid-area:vote}
 .card.perm .acts .btn:not(.claim){flex:1 1 calc(50% - 6px)}
+.qrin canvas{display:block;width:120px;height:120px}
+.dqr canvas{display:block;width:124px;height:124px}
+.sec-art{width:56px;height:56px}
 </style>
 </head>
 <body>
@@ -323,6 +326,35 @@ function countdown(r) {
 
 const localToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 
+// ---- QR dessiné par le site, avec l'image de la récompense au centre ----
+const artOf = r => r.img || (ICONS[r.icon] && ICONS[r.icon].src) || null;
+function makeQR(box, url, artSrc, cell) {
+  cell = cell || 8; box.replaceChildren();
+  if (typeof QRCode === "undefined") return Promise.resolve(null);
+  let model;
+  try {
+    model = new QRCode(document.createElement("div"), { text: url, width: 64, height: 64, correctLevel: QRCode.CorrectLevel.H })._oQRCode;
+    if (!model || !model.getModuleCount) throw 0;
+  } catch (e) { return Promise.resolve(null); }
+  const n = model.getModuleCount(), mg = 2, S = (n + 2 * mg) * cell;
+  const cv = document.createElement("canvas"); cv.width = cv.height = S;
+  const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, S, S); ctx.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (model.isDark(r, c)) ctx.fillRect((c + mg) * cell, (r + mg) * cell, cell, cell);
+  box.append(cv);
+  return new Promise(res => {
+    if (!artSrc) return res(cv);
+    const im = new Image();
+    im.onload = () => {
+      const A = n * cell * 0.23, k = A / Math.max(im.width, im.height), w = im.width * k, h = im.height * k, x = (S - w) / 2, y = (S - h) / 2, p = cell * 0.9;
+      ctx.fillStyle = "#fff"; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x - p, y - p, w + 2 * p, h + 2 * p, cell * 1.5); else ctx.rect(x - p, y - p, w + 2 * p, h + 2 * p);
+      ctx.fill(); ctx.drawImage(im, x, y, w, h); res(cv);
+    };
+    im.onerror = () => res(cv);
+    im.src = artSrc;
+  });
+}
+
 function storeDay(off) {
   const H = SITE.resetHour == null ? 8 : SITE.resetHour;
   return new Date(Date.now() - H * 36e5 + (off || 0) * 864e5).toISOString().slice(0, 10);
@@ -355,8 +387,9 @@ function dailyCard(r) {
   else { ti.append(reel(all, 128)); el.querySelector(".dmid .dname").textContent = "À découvrir dans le Store"; }
   mi.append(reel(all, 76)); const q = document.createElement("div"); q.className = "qm"; q.textContent = "?"; mi.append(q);
   el.querySelector(".t .dname").textContent = "Révélé demain à " + String(H).padStart(2, "0") + ":00 UTC";
-  if (typeof QRCode !== "undefined") new QRCode(el.querySelector(".dqr"), { text: r.url, width: 124, height: 124, correctLevel: QRCode.CorrectLevel.M });
-  else el.querySelector(".dqr").remove();
+  const dq = el.querySelector(".dqr");
+  const tIcon = today && (today.icon || (typeof iconFor === "function" && iconFor(today.label, r.game)));
+  makeQR(dq, r.url, today ? artOf({ img: today.img, icon: tIcon }) : null, 8).then(cv => { if (!cv) dq.remove(); });
   const cl = el.querySelector(".claim"); cl.href = r.url; cl.textContent = r.btn || "Ouvrir le Store";
   const mk = el.querySelector(".mk"); mk.textContent = done ? "✓ Déjà pris" : "Déjà pris";
   mk.onclick = () => { done ? delete claimed[k] : claimed[k] = 1; saveClaimed(); render(); };
@@ -427,14 +460,12 @@ function card(r, big) {
   }
   if (r.qr || r.qrImg || (r.steps && r.steps.length)) {
     const row = document.createElement("div"); row.className = "qrrow";
-    if (r.qrImg || (r.qr && typeof QRCode !== "undefined")) {
+    if (r.qrImg || r.qr) {
       const q = document.createElement("div"); q.className = "qrin";
-      if (r.qrImg) {
-        const im = new Image(); im.alt = "QR code : " + r.title;
-        im.onerror = () => { q.innerHTML = ""; if (typeof QRCode !== "undefined") new QRCode(q, { text: r.url, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M }); };
-        im.src = r.qrImg; q.append(im);
-      }
-      else new QRCode(q, { text: r.url, width: 112, height: 112, correctLevel: QRCode.CorrectLevel.M });
+      makeQR(q, r.url, artOf(r), 8).then(cv => {
+        if (cv) return;
+        if (r.qrImg) { const im = new Image(); im.alt = "QR code : " + r.title; im.src = r.qrImg; q.replaceChildren(im); } else q.remove();
+      });
       const col = document.createElement("div");
       col.append(q); const cap = document.createElement("div"); cap.className = "qrcap"; cap.style.marginTop = "6px"; cap.textContent = r.qrImg ? "Scanne avec ton téléphone" : "Scanne pour ouvrir le Store"; col.append(cap);
       row.append(col);
@@ -506,10 +537,11 @@ function render() {
     const items = active.filter(r => !r.limited && (r.cat || "autre") === k).sort((a, b) => b.added.localeCompare(a.added));
     if (!items.length) return;
     const h = document.createElement("h3"); h.className = "sec";
-    if (c.img) {
-      const im = new Image(); im.className = "sec-art"; im.alt = ""; im.width = 48; im.height = 48;
+    const cimg = ((typeof CAT_IMGS !== "undefined" && CAT_IMGS[game]) || {})[k] || c.img;
+    if (cimg) {
+      const im = new Image(); im.className = "sec-art"; im.alt = ""; im.width = 56; im.height = 56;
       im.onerror = () => im.replaceWith(document.createTextNode(c.emoji + " "));
-      im.src = c.img; h.append(im, " " + c.label);
+      im.src = cimg; h.append(im, " " + c.label);
     } else h.textContent = c.emoji + " " + c.label;
     const sm = document.createElement("small"); sm.className = "seccount"; sm.textContent = items.length + (items.length > 1 ? " récompenses" : " récompense"); h.append(sm);
     const gr = document.createElement("div"); gr.className = "grid";
@@ -526,25 +558,18 @@ function render() {
 }
 
 function showQR(r) {
-  if (r.qrImg) {
-    $("qrTitle").textContent = r.title;
-    const b = $("qrBox"); b.innerHTML = "";
-    const im = new Image(); im.width = 240; im.height = 240; im.alt = "QR code : " + r.title;
-    im.onerror = () => { b.innerHTML = ""; if (typeof QRCode !== "undefined") new QRCode(b, { text: r.url, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M }); };
-    im.src = r.qrImg; b.append(im);
-    $("qrDl").href = r.qrImg; $("qrDl").download = r.qrImg.split("/").pop();
-    $("modal").hidden = false; return;
-  }
-  if (typeof QRCode === "undefined") { alert("Le générateur de QR n'a pas pu se charger (connexion ?)."); return; }
   $("qrTitle").textContent = r.title;
-  const box = $("qrBox"); box.innerHTML = "";
-  new QRCode(box, { text: r.url, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
-  const cv = box.querySelector("canvas");
-  setTimeout(() => {
-    const im = box.querySelector("img");
-    $("qrDl").href = (im && im.src) || (cv ? cv.toDataURL("image/png") : "#");
-    $("qrDl").download = "qr-" + r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
-  }, 60);
+  const box = $("qrBox");
+  makeQR(box, r.url, artOf(r), 16).then(cv => {
+    if (cv) {
+      cv.style.width = cv.style.height = "240px"; cv.style.display = "block";
+      $("qrDl").href = cv.toDataURL("image/png");
+      $("qrDl").download = "qr-" + r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
+    } else if (r.qrImg) {
+      const im = new Image(); im.width = 240; im.height = 240; im.alt = "QR code : " + r.title; im.src = r.qrImg; box.replaceChildren(im);
+      $("qrDl").href = r.qrImg; $("qrDl").download = r.qrImg.split("/").pop();
+    } else box.textContent = "QR indisponible (connexion ?)";
+  });
   $("modal").hidden = false;
 }
 $("qrClose").onclick = () => $("modal").hidden = true;
