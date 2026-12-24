@@ -391,6 +391,12 @@ function dailyCard(r) {
   const tIcon = today && (today.icon || (typeof iconFor === "function" && iconFor(today.label, r.game)));
   makeQR(dq, r.url, today ? artOf({ img: today.img, icon: tIcon }) : null, 8).then(cv => { if (!cv) dq.remove(); });
   const cl = el.querySelector(".claim"); cl.href = r.url; cl.textContent = r.btn || "Ouvrir le Store";
+  const notes = (typeof DAILY_NOTES !== "undefined" && DAILY_NOTES[r.game]) || {};
+  [[yest, ".y .dname"], [today, ".dmid .dname"]].forEach(([e, sel]) => {
+    const n = e && notes[e.icon || iconFor(e.label, r.game)]; if (!n) return;
+    const d = document.createElement("div"); d.className = "meta"; d.textContent = n;
+    el.querySelector(sel).after(d);
+  });
   const mk = el.querySelector(".mk"); mk.textContent = done ? "✓ Déjà pris" : "Déjà pris";
   mk.onclick = () => { done ? delete claimed[k] : claimed[k] = 1; saveClaimed(); render(); };
   el.querySelector(".rp").href = issue("Lien cassé : cadeau du jour " + g.name, `Jeu : ${g.name}\nLien : ${r.url}\n\nProblème :`);
@@ -611,7 +617,7 @@ function tick() {
   document.querySelectorAll(".cd").forEach(el => {
     const t = target(el); if (!t) return;
     const ms = t - new Date();
-    if (ms <= 0) { el.innerHTML = '<span class="lb">Expiré</span>'; return; }
+    if (ms <= 0) { el.innerHTML = '<span class="lb">Expiré</span>'; if (el.dataset.exp && !el.dataset.done) { el.dataset.done = "1"; setTimeout(render, 0); } return; }
     const p = n => String(n).padStart(2, "0");
     const v = [["j", Math.floor(ms / 864e5)], ["h", Math.floor(ms % 864e5 / 36e5)], ["min", Math.floor(ms % 36e5 / 6e4)], ["s", Math.floor(ms % 6e4 / 1e3)]];
     el.innerHTML = '<span class="lb">' + (el.dataset.lbl || "Expire dans") + "</span>" + v.map(x => '<span class="u"><b>' + p(x[1]) + "</b><i>" + x[0] + "</i></span>").join("");
