@@ -83,9 +83,6 @@ const REWARDS = [
            "iPhone : Safari › Partager › Sur l'écran d'accueil. Android : Chrome › ⋮ › Ajouter à l'écran d'accueil.",
            "Ouvre la nouvelle icône du Store et prends le cadeau."],
     url:"https://store.supercell.com/brawlstars", added:"2026-12-19", expires:null },
-  { game:"clashroyale", cat:"autre", limited:true, qr:true, tag:"HEBDO", btn:"Ouvrir le Store", title:"Cadeau de la semaine du Store",
-    desc:"Va dans le Store de Clash Royale pour voir le cadeau de cette semaine.",
-    url:"https://store.supercell.com/clashroyale", added:"2026-12-21", expires:null },
   { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"QUOTIDIEN", repeat:"daily", btn:"Ouvrir le Store", title:"Cadeaux du Store Clash of Clans",
     desc:"Vérifie la section cadeaux gratuits du Store.",
     url:"https://store.supercell.com/clashofclans", added:"2026-12-18", expires:null },
@@ -96,10 +93,10 @@ const REWARDS = [
   // ---- Clash Royale ----
   { game:"clashroyale", cat:"coffres", limited:true, tag:"BONUS STORE", img:"assets/items/cr-2star-magic-chest.png", title:"Coffre magique 2 étoiles (2 Star Magic Chest)", qrImg:"assets/qr/cr-2star-magic-chest.png",
     desc:"Appuie sur la barre de bonus au bas du Supercell Store et réclame.", btn:"Ouvrir le Store",
-    url:"https://store.supercell.com/clashroyale", added:"2026-11-02", expires:null },
+    url:"https://store.supercell.com/clashroyale", added:"2026-11-02", expires:"2027-01-04 08:00" },
   { game:"clashroyale", cat:"banners", limited:true, tag:"BONUS STORE", img:"assets/items/cr-barbarians-banner.png", title:"Set de bannière des Barbares (Barbarians Banner Set)", qrImg:"assets/qr/cr-barbarians-banner.png",
     desc:"Appuie sur la barre de bonus au bas du Supercell Store et réclame.", btn:"Ouvrir le Store",
-    url:"https://store.supercell.com/clashroyale", added:"2026-12-21", expires:null },
+    url:"https://store.supercell.com/clashroyale", added:"2026-12-21", expires:"2026-12-25 08:00" },
   { game:"clashroyale", cat:"coffres", permanent:true, img:"assets/items/cr-magic-lucky-chest-dec26.png", title:"1x Coffre magique chanceux (déc. 2026)", qrImg:"assets/qr/cr-magic-lucky-chest-dec26.png",
     url:"https://link.clashroyale.com/en/?action=voucher&code=a698a593-6559-4693-a7fa-563727e01f51", added:"2026-12-17", expires:null },
   { game:"clashroyale", cat:"coffres", permanent:true, img:"assets/items/cr-magic-lucky-chest-nov26.png", title:"1x Coffre magique chanceux (nov. 2026)", qrImg:"assets/qr/cr-magic-lucky-chest-nov26.png",
@@ -155,6 +152,18 @@ const REWARDS = [
     url:"https://link.haydaygame.com/en/?action=voucher&code=f6b530d2-009a-4abf-8fc1-f9e23929e43b", added:"2026-10-31", expires:null },
 
   // ---- Clash of Clans ----
+  { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"GRATUIT", img:"assets/items/coc-xmas-pack.png",
+    title:"Joyeux Clash Noël !",
+    desc:"1x Bannière bouclier, 1x Livre de combat, 1x Rune d'élixir, 1x Potion de recherche.",
+    steps:["Par le Store : ouvre le Supercell Store (bouton ou QR), connecte-toi avec ton Supercell ID et appuie sur « Gratuit ».",
+           "Ou en jeu : ouvre Clash of Clans, va dans la Boutique et réclame le pack gratuit."],
+    btn:"Ouvrir le Store", url:"https://store.supercell.com/clashofclans", added:"2026-12-24", expires:"2027-01-07 08:00" },
+  { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"GRATUIT", img:"assets/items/coc-hammer-pack.png",
+    title:"Pack Marteau des bâtiments",
+    desc:"1x Marteau des bâtiments, 1x Rune d'or, 3x Potion de l'ouvrier, 10x Anneau des remparts.",
+    steps:["Par le Store : ouvre le Supercell Store (bouton ou QR), connecte-toi avec ton Supercell ID et appuie sur « Gratuit ».",
+           "Ou en jeu : ouvre Clash of Clans, va dans la Boutique et réclame le pack gratuit."],
+    btn:"Ouvrir le Store", url:"https://store.supercell.com/clashofclans", added:"2026-12-24", expires:"2027-01-07 08:00" },
   { game:"clashofclans", cat:"autre", limited:true, qr:true, tag:"CADEAU STORE", img:"assets/items/coc-potion.png",
     title:"1x Potion de ressources", desc:"Appuie sur la barre de bonus au bas de la boutique Supercell et réclame.",
     btn:"Ouvrir le Store", url:"https://store.supercell.com/clashofclans", added:"2026-12-01", expires:"2027-01-01 08:00" },
@@ -174,6 +183,8 @@ const REWARDS = [
     url:"https://link.brawlstars.com/en/voucher/6bb96c6a-bb06-4b06-aae8-4de28c39474d", added:"2023-11-21", expires:null },
 
   // ---- Récompenses permanentes (Brawl Stars) : ne disparaissent jamais ----
+  { game:"brawlstars", cat:"pins", permanent:true, title:"Pin Œuf Godzilla", qrImg:"assets/qr/godzilla-egg-pin.png", img:"assets/items/godzilla-egg-pin.png",
+    url:"https://link.brawlstars.com/en/?action=voucher&code=cc017c48-b904-448d-9fe1-dd494e28bfd2", added:"2026-12-24", expires:null },
   { game:"brawlstars", cat:"pins", permanent:true, title:"Pin Ampoule", qrImg:"assets/qr/bulb-pin.png", img:"assets/items/bulb-pin.png",
     url:"https://link.brawlstars.com/en/voucher/fad039a8-4850-4a09-b1dd-f673afec5aa7/", added:"2026-12-19", expires:null },
   { game:"brawlstars", cat:"pins", permanent:true, title:"Pin Clown", qrImg:"assets/qr/clown-pin.png", img:"assets/items/clown-pin.png",
@@ -287,15 +298,27 @@ const GAME_ICONS = { clashofclans: { coins: "cocgold", gems: "cocgems" }, hayday
 // ============================================================
 const DAILY_LOG = {
   brawlstars: [
+    { date:"2026-12-24", icon:"powerpoints", label:"50x Points de pouvoir" },
+    { date:"2026-12-23", icon:"bling", label:"100x Bling" },
     { date:"2026-12-19", icon:"powerpoints", label:"100x Points de pouvoir" },
     { date:"2026-12-18", icon:"bling", label:"150x Bling" }
   ],
   clashofclans: [
+    { date:"2026-12-24", icon:"cocelixir", label:"Élixir" },
     { date:"2026-12-20", icon:"cocgems", label:"5x Gemmes" }
   ],
   hayday: [
     { date:"2026-12-20", icon:"hdnail", label:"1x Clou" }
   ]
+};
+
+// Précision affichée sous le cadeau du jour (quantité selon le niveau d'hôtel de ville).
+// Ajoutée toute seule : il suffit d'écrire « Élixir » ou « Or » dans DAILY_LOG.
+const DAILY_NOTES = {
+  clashofclans: {
+    cocelixir: "6 500 (HDV 3) à 325 000 (HDV 19)",
+    cocgold:   "6 500 (HDV 3) à 325 000 (HDV 19)"
+  }
 };
 
 // ============================================================
