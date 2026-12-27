@@ -313,6 +313,53 @@ let votes = {};
 try { votes = JSON.parse(localStorage.getItem("votes") || "{}"); } catch (e) {}
 const saveVotes = () => { try { localStorage.setItem("votes", JSON.stringify(votes)); } catch (e) {} };
 
+// ---- Compteur de likes partagé (service gratuit Abacus) ----
+// total = likes ajoutés - likes retirés
+const LIKE_API = "https://abacus.jasoncameron.dev", LIKE_NS = "racefire03-rewards-supercell";
+let sent = {};   // likes déjà comptés depuis ce navigateur
+try { sent = JSON.parse(localStorage.getItem("likesSent") || "{}"); } catch (e) {}
+const likeCache = {};
+let likeQueue = Promise.resolve();
+// identifiant court et stable pour chaque récompense
+const likeId = k => { let h = 2166136261; for (const c of k) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return "r" + (h >>> 0).toString(36); };
+// une requête à la fois, espacée (limite du service : 30 toutes les 10 s)
+function likeCall(path) {
+  const p = likeQueue.then(async () => {
+    const res = await fetch(LIKE_API + path);
+    if (res.status === 404) return 0;
+    if (!res.ok) throw new Error(res.status);
+    return (await res.json()).value;
+  });
+  likeQueue = p.catch(() => {}).then(() => new Promise(r => setTimeout(r, 350)));
+  return p;
+}
+function likeLoad(k) {
+  if (!likeCache[k]) {
+    const path = "/get/" + LIKE_NS + "/" + likeId(k);
+    likeCache[k] = likeCall(path + "-on").then(async on => ({ n: on ? Math.max(0, on - await likeCall(path + "-off")) : 0 }))
+      .catch(e => { delete likeCache[k]; throw e; });
+  }
+  return likeCache[k];
+}
+const likeSeen = new IntersectionObserver(list => list.forEach(x => {
+  if (!x.isIntersecting) return;
+  likeSeen.unobserve(x.target);
+  likeLoad(x.target.dataset.like).then(c => x.target.textContent = "👍 Ça marche · " + c.n).catch(() => {});
+}));
+function likeShow(btn, k) { btn.dataset.like = k; likeSeen.observe(btn); }
+function likeSync(k, on) {
+  if (!!sent[k] === on) return;
+  on ? sent[k] = 1 : delete sent[k];
+  try { localStorage.setItem("likesSent", JSON.stringify(sent)); } catch (e) {}
+  const before = likeLoad(k).catch(() => null);
+  likeCache[k] = before.then(async c => {
+    await likeCall("/hit/" + LIKE_NS + "/" + likeId(k) + (on ? "-on" : "-off"));
+    if (!c) throw new Error("total inconnu");
+    return { n: Math.max(0, c.n + (on ? 1 : -1)) };
+  });
+  likeCache[k].catch(() => delete likeCache[k]);
+}
+
 const parseDate = s => s ? new Date(s.replace(" ", "T") + (s.length > 10 ? ":00Z" : "T23:59:59Z")) : null;
 const isExpired = r => { const d = parseDate(r.expires); return d && d < new Date(); };
 const issue = (title, body) => `https://github.com/${SITE.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
@@ -500,8 +547,9 @@ function card(r, big) {
     const up = document.createElement("button"), dn = document.createElement("button");
     up.className = "up" + (cur === 1 ? " on" : ""); up.textContent = "👍 Ça marche";
     dn.className = "dn" + (cur === -1 ? " on" : ""); dn.textContent = "👎 Ça ne marche pas";
-    up.onclick = () => { votes[k] = cur === 1 ? 0 : 1; saveVotes(); render(); };
-    dn.onclick = () => { votes[k] = cur === -1 ? 0 : -1; saveVotes(); render(); };
+    up.onclick = () => { votes[k] = cur === 1 ? 0 : 1; saveVotes(); likeSync(k, votes[k] === 1); render(); };
+    likeShow(up, k);
+    dn.onclick = () => { votes[k] = cur === -1 ? 0 : -1; saveVotes(); likeSync(k, false); render(); };
     v.append(up, dn); el.querySelector(".acts").before(v);
   }
   el.querySelector(".claim").textContent = r.btn || "Récupérer";
