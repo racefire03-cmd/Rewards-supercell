@@ -25,6 +25,8 @@
 
   if (lang === "fr") return setCookie("");
   setCookie("/fr/" + lang);
+  // changement de jeu : on recharge pour que Google traduise toute la nouvelle page
+  addEventListener("hashchange", () => location.reload());
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
   // les chiffres des comptes à rebours et le pseudo ne sont pas traduits
