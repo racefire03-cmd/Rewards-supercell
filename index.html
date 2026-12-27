@@ -220,11 +220,16 @@ footer{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
 .card.perm .qrcap{font-size:.66rem;line-height:1.2}
 .card.perm>.codechip{grid-area:code}
 .card.perm>.acts{grid-area:acts}
-.card.perm>.vote{grid-area:vote}
+.card.perm>.kudos{grid-area:vote}
 .card.perm .acts .btn:not(.claim){flex:1 1 calc(50% - 6px)}
 .qrin canvas{display:block;width:120px;height:120px}
 .dqr canvas{display:block;width:124px;height:124px}
 .sec-art{width:56px;height:56px}
+.kudos{width:100%;display:flex;flex-direction:column;gap:6px}
+.vstat{font-size:.74rem;font-weight:700;opacity:.75;text-align:right}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+img,canvas,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -294,6 +299,7 @@ footer{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="data.js"></script>
+<script src="config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let game = Object.keys(GAMES)[0];
@@ -313,52 +319,65 @@ let votes = {};
 try { votes = JSON.parse(localStorage.getItem("votes") || "{}"); } catch (e) {}
 const saveVotes = () => { try { localStorage.setItem("votes", JSON.stringify(votes)); } catch (e) {} };
 
-// ---- Compteur de likes partagé (service gratuit Abacus) ----
-// total = likes ajoutés - likes retirés
-const LIKE_API = "https://abacus.jasoncameron.dev", LIKE_NS = "racefire03-rewards-supercell";
-let sent = {};   // likes déjà comptés depuis ce navigateur
-try { sent = JSON.parse(localStorage.getItem("likesSent") || "{}"); } catch (e) {}
-const likeCache = {};
-let likeQueue = Promise.resolve();
-// identifiant court et stable pour chaque récompense
-const likeId = k => { let h = 2166136261; for (const c of k) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return "r" + (h >>> 0).toString(36); };
-// une requête à la fois, espacée (limite du service : 30 toutes les 10 s)
-function likeCall(path) {
-  const p = likeQueue.then(async () => {
-    const res = await fetch(LIKE_API + path);
-    if (res.status === 404) return 0;
-    if (!res.ok) throw new Error(res.status);
-    return (await res.json()).value;
-  });
-  likeQueue = p.catch(() => {}).then(() => new Promise(r => setTimeout(r, 350)));
-  return p;
+// ---- Votes partagés (Firebase Realtime Database, adresse dans config.js) ----
+const DB = (typeof LIKES_DB === "string" ? LIKES_DB : "").trim().replace(/\/+$/, "");
+let mine = {};   // mes votes : 1 = ça marche, -1 = ça ne marche pas
+try { mine = JSON.parse(localStorage.getItem("votes2") || "{}"); } catch (e) {}
+let totals = null;
+const voteId = k => { let h = 2166136261; for (const c of k) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return "r" + (h >>> 0).toString(36); };
+function paintVotes(box) {
+  const id = box.dataset.vote, cur = mine[id] || 0, t = (totals && totals[id]) || {};
+  const up = t.up || 0, down = t.down || 0, all = up + down;
+  const [u, d] = box.querySelectorAll("button");
+  u.className = "up" + (cur === 1 ? " on" : ""); d.className = "dn" + (cur === -1 ? " on" : "");
+  u.textContent = totals ? "👍 " + up : "👍 Ça marche";
+  d.textContent = totals ? "👎 " + down : "👎 Ça ne marche pas";
+  box.querySelector(".vstat").textContent = !totals ? "Ça marche ?" :
+    all ? Math.round(up * 100 / all) + " % disent que ça marche · " + all + " réaction" + (all > 1 ? "s" : "") : "Sois le premier à voter";
 }
-function likeLoad(k) {
-  if (!likeCache[k]) {
-    const path = "/get/" + LIKE_NS + "/" + likeId(k);
-    likeCache[k] = likeCall(path + "-on").then(async on => ({ n: on ? Math.max(0, on - await likeCall(path + "-off")) : 0 }))
-      .catch(e => { delete likeCache[k]; throw e; });
+const paintAll = () => document.querySelectorAll("[data-vote]").forEach(paintVotes);
+function loadVotes() {
+  if (!DB) return;
+  fetch(DB + "/votes.json", { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(j => { totals = j || {}; paintAll(); }).catch(() => {});
+}
+async function vote(id, val) {
+  const old = mine[id] || 0, now = old === val ? 0 : val, change = {};
+  if (old === 1) change.up = -1; if (old === -1) change.down = -1;
+  if (now === 1) change.up = 1; if (now === -1) change.down = 1;
+  const before = totals && totals[id];
+  if (totals) { const t = totals[id] = { ...before }; for (const f in change) t[f] = Math.max(0, (t[f] || 0) + change[f]); }
+  now ? mine[id] = now : delete mine[id];
+  paintAll();
+  try {
+    if (DB) {
+      const body = {}; for (const f in change) body[f] = { ".sv": { increment: change[f] } };
+      const r = await fetch(DB + "/votes/" + id + ".json", { method: "PATCH", body: JSON.stringify(body) });
+      if (!r.ok) throw new Error(r.status);
+    }
+    try { localStorage.setItem("votes2", JSON.stringify(mine)); } catch (e) {}
+  } catch (e) {   // vote refusé : on revient en arrière
+    old ? mine[id] = old : delete mine[id];
+    if (totals) totals[id] = before;
+    paintAll();
   }
-  return likeCache[k];
 }
-const likeSeen = new IntersectionObserver(list => list.forEach(x => {
-  if (!x.isIntersecting) return;
-  likeSeen.unobserve(x.target);
-  likeLoad(x.target.dataset.like).then(c => x.target.textContent = "👍 Ça marche · " + c.n).catch(() => {});
+function voteRow(k) {
+  const box = document.createElement("div"); box.className = "kudos"; box.dataset.vote = voteId(k);
+  box.innerHTML = '<div class="vstat"></div><div class="vote"><button type="button"></button><button type="button"></button></div>';
+  const [u, d] = box.querySelectorAll("button");
+  u.onclick = () => vote(box.dataset.vote, 1);
+  d.onclick = () => vote(box.dataset.vote, -1);
+  paintVotes(box);
+  return box;
+}
+loadVotes();
+setInterval(() => { if (!document.hidden) loadVotes(); }, 60000);
+
+// ---- Protection simple contre la copie ----
+["contextmenu", "dragstart", "copy", "cut", "selectstart"].forEach(type => document.addEventListener(type, e => {
+  if (!(e.target.closest && e.target.closest("input, textarea"))) e.preventDefault();
 }));
-function likeShow(btn, k) { btn.dataset.like = k; likeSeen.observe(btn); }
-function likeSync(k, on) {
-  if (!!sent[k] === on) return;
-  on ? sent[k] = 1 : delete sent[k];
-  try { localStorage.setItem("likesSent", JSON.stringify(sent)); } catch (e) {}
-  const before = likeLoad(k).catch(() => null);
-  likeCache[k] = before.then(async c => {
-    await likeCall("/hit/" + LIKE_NS + "/" + likeId(k) + (on ? "-on" : "-off"));
-    if (!c) throw new Error("total inconnu");
-    return { n: Math.max(0, c.n + (on ? 1 : -1)) };
-  });
-  likeCache[k].catch(() => delete likeCache[k]);
-}
 
 const parseDate = s => s ? new Date(s.replace(" ", "T") + (s.length > 10 ? ":00Z" : "T23:59:59Z")) : null;
 const isExpired = r => { const d = parseDate(r.expires); return d && d < new Date(); };
@@ -447,6 +466,7 @@ function dailyCard(r) {
   const mk = el.querySelector(".mk"); mk.textContent = done ? "✓ Déjà pris" : "Déjà pris";
   mk.onclick = () => { done ? delete claimed[k] : claimed[k] = 1; saveClaimed(); render(); };
   el.querySelector(".rp").href = issue("Lien cassé : cadeau du jour " + g.name, `Jeu : ${g.name}\nLien : ${r.url}\n\nProblème :`);
+  el.querySelector(".dmid").append(voteRow("daily|" + r.game + "|" + storeDay(0)));
   return el;
 }
 
@@ -549,17 +569,7 @@ function card(r, big) {
     };
     el.querySelector(".acts").before(cb);
   }
-  if (r.permanent) {
-    const v = document.createElement("div"); v.className = "vote";
-    const cur = votes[k] || 0;
-    const up = document.createElement("button"), dn = document.createElement("button");
-    up.className = "up" + (cur === 1 ? " on" : ""); up.textContent = "👍 Ça marche";
-    dn.className = "dn" + (cur === -1 ? " on" : ""); dn.textContent = "👎 Ça ne marche pas";
-    up.onclick = () => { votes[k] = cur === 1 ? 0 : 1; saveVotes(); likeSync(k, votes[k] === 1); render(); };
-    likeShow(up, k);
-    dn.onclick = () => { votes[k] = cur === -1 ? 0 : -1; saveVotes(); likeSync(k, false); render(); };
-    v.append(up, dn); el.querySelector(".acts").before(v);
-  }
+  el.querySelector(".acts").before(voteRow(k));
   el.querySelector(".claim").textContent = r.btn || "Récupérer";
   el.querySelector(".claim").href = r.url;
   el.querySelector(".qr").onclick = () => showQR(r);
