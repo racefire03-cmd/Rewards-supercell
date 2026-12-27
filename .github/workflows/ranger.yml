@@ -1,0 +1,40 @@
+name: Ranger les images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  ranger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remettre les images dans assets
+        run: |
+          shopt -s dotglob nullglob
+          mkdir -p assets
+          # trouve tous les dossiers "assets" rangés trop profond et recopie leur contenu à la bonne place
+          find . -mindepth 2 -type d -name assets -not -path './.git/*' -not -path './assets/*' | while read -r d; do
+            echo "rangement de $d"
+            cp -r "$d/." assets/
+          done
+          find assets -mindepth 2 -type d -name assets | while read -r d; do
+            cp -r "$d/." assets/
+            rm -rf "$(dirname "$d")"
+          done
+          rm -rf assets/images-partie1-items assets/images-partie2-qr images-partie1-items images-partie2-qr
+          echo "objets : $(ls assets/items | wc -l), QR : $(ls assets/qr | wc -l)"
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name "robot-rangement"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Images rangées dans assets"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
