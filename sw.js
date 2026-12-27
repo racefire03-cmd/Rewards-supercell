@@ -1,6 +1,6 @@
 // Service worker : l'app fonctionne hors ligne avec la dernière version vue.
 // Réseau d'abord (les nouveautés arrivent vite), cache en secours.
-const CACHE = "rewards-v13";
+const CACHE = "rewards-v14";
 const PRECACHE = [
   "./",
   "index.html",
@@ -64,6 +64,10 @@ const PRECACHE = [
   "assets/items/coc-hammer-pack.png",
   "assets/items/godzilla-egg-pin.png",
   "assets/qr/godzilla-egg-pin.png",
+  "assets/items/brawlidays-pin.png",
+  "assets/items/cr-archer-queen-emote.png",
+  "assets/items/hd-snowy-hedge.png",
+  "assets/qr/brawlidays-pin.png",
   "assets/items/bulb-pin.png",
   "assets/items/cat-icones.png",
   "assets/items/cat-pins.png",
@@ -150,7 +154,7 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || !req.url.startsWith("http")) return;
+  if (req.method !== "GET" || !req.url.startsWith("http") || req.url.includes("abacus.")) return;
   e.respondWith(
     fetch(req, new URL(req.url).origin === location.origin ? { cache: "no-cache" } : undefined).then(res => {
       if (res && (res.ok || res.type === "opaque")) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
