@@ -1,6 +1,6 @@
 // Service worker : l'app fonctionne hors ligne avec la dernière version vue.
 // Réseau d'abord (les nouveautés arrivent vite), cache en secours.
-const CACHE = "rewards-v14";
+const CACHE = "rewards-v15";
 const PRECACHE = [
   "./",
   "index.html",
@@ -10,7 +10,7 @@ const PRECACHE = [
   "icon1-512.png",
   "icon1-180.png",
   "icon1-maskable-512.png",
-  "assets/banner1.jpg",
+  "assets/cover.jpg",
   "assets/games/brawlstars.png",
   "assets/games/clashroyale.png",
   "assets/games/clashofclans.png",
@@ -155,6 +155,16 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || !req.url.startsWith("http") || req.url.includes("abacus.")) return;
+  // Images : servies tout de suite depuis le cache, puis rafraîchies en arrière-plan
+  if (req.destination === "image" && new URL(req.url).origin === location.origin) {
+    e.respondWith(caches.open(CACHE).then(async c => {
+      const hit = await c.match(req);
+      const net = fetch(req, { cache: "no-cache" }).then(res => { if (res.ok) c.put(req, res.clone()); return res; });
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      return net;
+    }));
+    return;
+  }
   e.respondWith(
     fetch(req, new URL(req.url).origin === location.origin ? { cache: "no-cache" } : undefined).then(res => {
       if (res && (res.ok || res.type === "opaque")) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
