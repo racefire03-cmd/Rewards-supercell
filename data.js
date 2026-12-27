@@ -91,6 +91,9 @@ const REWARDS = [
     url:"https://store.supercell.com/hayday", added:"2026-12-18", expires:null },
 
   // ---- Clash Royale ----
+  { game:"clashroyale", cat:"emotes", limited:true, qr:true, tag:"STORE", img:"assets/items/cr-archer-queen-emote.png", title:"Émote évolution de la Reine des archères",
+    desc:"Va dans le Supercell Store de Clash Royale et réclame l'émote.", btn:"Ouvrir le Store",
+    url:"https://store.supercell.com/clashroyale", added:"2026-12-27", expires:"2026-12-29 08:00" },
   { game:"clashroyale", cat:"coffres", limited:true, tag:"BONUS STORE", img:"assets/items/cr-2star-magic-chest.png", title:"Coffre magique 2 étoiles (2 Star Magic Chest)", qrImg:"assets/qr/cr-2star-magic-chest.png",
     desc:"Appuie sur la barre de bonus au bas du Supercell Store et réclame.", btn:"Ouvrir le Store",
     url:"https://store.supercell.com/clashroyale", added:"2026-11-02", expires:"2027-01-04 08:00" },
@@ -136,6 +139,8 @@ const REWARDS = [
   { game:"hayday", cat:"ressources", limited:true, qr:true, tag:"MENSUEL", icon:"hddiamond", title:"5x Diamants",
     desc:"Appuie sur la barre de bonus au bas du Supercell Store et réclame.",
     btn:"Ouvrir le Store", url:"https://store.supercell.com/hayday", added:"2026-12-01", expires:"2027-01-01 08:00" },
+  { game:"hayday", cat:"autre", permanent:true, img:"assets/items/hd-crate.png", code:"BCD3TG7B9KTP", title:"Caisse festive (Festive Crate) — 2e code",
+    url:"https://store.supercell.com/hayday?storeCode=BCD3TG7B9KTP", qr:true, added:"2026-12-22", expires:null },
   { game:"hayday", cat:"ressources", permanent:true, icon:"hdholly", code:"OLPYST3NDR5B", title:"200x Houx", qrImg:"assets/qr/hd-200x-holly.png",
     url:"https://store.supercell.com/hayday?storeCode=OLPYST3NDR5B", added:"2026-12-17", expires:null },
   { game:"hayday", cat:"ressources", permanent:true, icon:"hdholly", code:"HAYHOLLYDAYS", title:"100x Houx", qrImg:"assets/qr/hd-100x-holly.png",
@@ -185,6 +190,8 @@ const REWARDS = [
   // ---- Récompenses permanentes (Brawl Stars) : ne disparaissent jamais ----
   { game:"brawlstars", cat:"pins", permanent:true, title:"Pin Œuf Godzilla", qrImg:"assets/qr/godzilla-egg-pin.png", img:"assets/items/godzilla-egg-pin.png",
     url:"https://link.brawlstars.com/en/?action=voucher&code=cc017c48-b904-448d-9fe1-dd494e28bfd2", added:"2026-12-24", expires:null },
+  { game:"brawlstars", cat:"pins", permanent:true, title:"Pin Brawlidays exclusif", qrImg:"assets/qr/brawlidays-pin.png", img:"assets/items/brawlidays-pin.png",
+    url:"https://link.brawlstars.com/en/voucher/566fe70e-a81e-44b9-b8e2-58a281dc72d3/", added:"2026-12-27", expires:null },
   { game:"brawlstars", cat:"pins", permanent:true, title:"Pin Ampoule", qrImg:"assets/qr/bulb-pin.png", img:"assets/items/bulb-pin.png",
     url:"https://link.brawlstars.com/en/voucher/fad039a8-4850-4a09-b1dd-f673afec5aa7/", added:"2026-12-19", expires:null },
   { game:"brawlstars", cat:"pins", permanent:true, title:"Pin Clown", qrImg:"assets/qr/clown-pin.png", img:"assets/items/clown-pin.png",
@@ -298,16 +305,20 @@ const GAME_ICONS = { clashofclans: { coins: "cocgold", gems: "cocgems" }, hayday
 // ============================================================
 const DAILY_LOG = {
   brawlstars: [
+    { date:"2026-12-27", icon:"powerpoints", label:"100x Points de pouvoir" },
+    { date:"2026-12-26", icon:"bling", label:"150x Bling" },
     { date:"2026-12-24", icon:"powerpoints", label:"50x Points de pouvoir" },
     { date:"2026-12-23", icon:"bling", label:"100x Bling" },
     { date:"2026-12-19", icon:"powerpoints", label:"100x Points de pouvoir" },
     { date:"2026-12-18", icon:"bling", label:"150x Bling" }
   ],
   clashofclans: [
+    { date:"2026-12-27", icon:"cocgems", label:"5x Gemmes" },
     { date:"2026-12-24", icon:"cocelixir", label:"Élixir" },
     { date:"2026-12-20", icon:"cocgems", label:"5x Gemmes" }
   ],
   hayday: [
+    { date:"2026-12-27", img:"assets/items/hd-snowy-hedge.png", label:"2x Haie enneigée" },
     { date:"2026-12-20", icon:"hdnail", label:"1x Clou" }
   ]
 };
