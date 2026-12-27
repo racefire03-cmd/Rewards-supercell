@@ -66,7 +66,11 @@ jobs:
           def read(page, game):
               page.goto(PAGES[game], wait_until="domcontentloaded", timeout=60000)
               h = page.locator("h1,h2,h3,h4").filter(has_text=re.compile(r"daily.*(reward|freebie|gift)", re.I)).first
-              h.wait_for(timeout=30000)
+              try:
+                  page.wait_for_load_state("networkidle", timeout=15000)
+              except Exception:
+                  pass
+              h.wait_for(state="attached", timeout=30000)
               card = h.locator("xpath=ancestor::*[.//a[contains(@href,'store.supercell.com')]][1]")
               for _ in range(30):
                   if not re.search(r"loading|checking", card.inner_text(), re.I):
@@ -101,6 +105,18 @@ jobs:
               with open(path, "wb") as f:
                   f.write(r.body())
               return path
+
+          def diagnose(page, game):
+              """Garde une photo et le code de la page pour comprendre un échec."""
+              try:
+                  os.makedirs("diag", exist_ok=True)
+                  print("titre de la page :", page.title())
+                  print("titres visibles :", page.locator("h1,h2,h3,h4").all_inner_texts()[:8])
+                  with open(f"diag/{game}.html", "w", encoding="utf-8") as f:
+                      f.write(page.content())
+                  page.screenshot(path=f"diag/{game}.png", full_page=True, timeout=60000)
+              except Exception as e:
+                  print("diagnostic incomplet :", str(e).split("\n")[0])
 
           def rows_of(src, game):
               at = src.index(game + ": [", src.index("const DAILY_LOG"))
@@ -146,14 +162,23 @@ jobs:
                               new = update(new, game, item, dt.datetime.now(dt.timezone.utc))
                           else:
                               print(game, ": cadeau non reconnu, rien n'est changé")
+                              diagnose(page, game)
                       except Exception as e:
                           print(game, ": échec :", str(e).split("\n")[0])
+                          diagnose(page, game)
               if new != src:
                   open(path, "w", encoding="utf-8", newline="").write(new)
               if not ok:
                   raise SystemExit("Aucun cadeau lu : ouvre le journal ci-dessus.")
           FIN
           python /tmp/daily.py
+      - name: Garder le diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic
+          path: diag/
+          if-no-files-found: ignore
       - name: Publier
         env:
           GH_TOKEN: ${{ github.token }}
