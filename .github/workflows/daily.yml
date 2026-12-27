@@ -45,57 +45,9 @@ jobs:
               (r"gems?", "Gemmes", {"brawlstars": "gems", "clashofclans": "cocgems"}),
           ]
 
-          def parse(game, texts):
-              for t in texts:
-                  for pat, fr, icons in ITEMS:
-                      if game not in icons:
-                          continue
-                      m = re.search(r"(?:(\d[\d,. ]*[kK]?)\s*[x×]?\s*)?\b" + pat + r"\b", t, re.I)
-                      if m:
-                          qty = (m.group(1) or "").strip()
-                          # or et élixir : la quantité dépend de l'hôtel de ville
-                          if icons[game] in ("cocgold", "cocelixir", "cocdark"):
-                              qty = ""
-                          return {"icon": icons[game], "label": (qty + "x " if qty else "") + fr}
-              for t in texts:  # autre objet écrit sous la forme « 2x Nom »
-                  m = re.match(r"^\s*(\d+)\s*[x×]\s*(\S.{1,60})$", t)
-                  if m:
-                      return {"label": m.group(1) + "x " + m.group(2).strip()}
-              return None
-
-          def read(page, game):
-              page.goto(PAGES[game], wait_until="domcontentloaded", timeout=60000)
-              h = page.locator("h1,h2,h3,h4").filter(has_text=re.compile(r"daily.*(reward|freebie|gift)", re.I)).first
-              try:
-                  page.wait_for_load_state("networkidle", timeout=15000)
-              except Exception:
-                  pass
-              h.wait_for(state="attached", timeout=30000)
-              card = h.locator("xpath=ancestor::*[.//a[contains(@href,'store.supercell.com')]][1]")
-              for _ in range(30):
-                  if not re.search(r"loading|checking", card.inner_text(), re.I):
-                      break
-                  page.wait_for_timeout(1000)
-              text = card.inner_text()
-              alts = card.locator("img").evaluate_all("l => l.map(i => i.alt).filter(Boolean)")
-              print(f"--- {game} : ce que le robot voit ---\n{text}\nimages : {alts}")
-              if re.search(r"loading|checking", text, re.I):
-                  return None
-              item = parse(game, [x for x in text.split("\n") + alts if x.strip()])
-              if item and "icon" not in item:
-                  img = save_image(page, card, item["label"])
-                  if img:
-                      item["img"] = img
-              return item
-
-          def save_image(page, card, label):
-              """Objet sans icône sur le site : copie son image dans assets/items."""
-              found = card.locator("img").evaluate_all(
-                  "l => l.filter(i => i.naturalWidth >= 64 && !/logo|site-icons|freebie-calendar/i.test(i.src))"
-                  ".sort((a, b) => b.naturalWidth - a.naturalWidth).map(i => i.src)")
-              if not found:
-                  return None
-              r = page.request.get(found[0])
+          def save_image(page, src, label):
+              """Copie l'image du cadeau dans assets/items."""
+              r = page.request.get(src)
               ext = {"image/png": "png", "image/webp": "webp", "image/jpeg": "jpg"}.get(r.headers.get("content-type", "").split(";")[0])
               if not r.ok or not ext:
                   return None
@@ -105,6 +57,65 @@ jobs:
               with open(path, "wb") as f:
                   f.write(r.body())
               return path
+
+          def next_reset(now):
+              r = now.replace(hour=8, minute=0, second=0, microsecond=0)
+              return r if now < r else r + dt.timedelta(days=1)
+
+          def translate(game, title):
+              title = " ".join(title.replace("×", "x").split())
+              for pat, fr, icons in ITEMS:
+                  if game not in icons:
+                      continue
+                  m = re.fullmatch(r"(?:(\d[\d,. ]*[kKmM]?)\s*x?\s*)?" + pat, title, re.I)
+                  if m:
+                      qty = (m.group(1) or "").strip()
+                      # or et élixir : la quantité dépend de l'hôtel de ville
+                      if icons[game] in ("cocgold", "cocelixir", "cocdark"):
+                          qty = ""
+                      return {"icon": icons[game], "label": (qty + "x " if qty else "") + fr}
+              return {"label": title}
+
+          def find_card(page, game, now):
+              """Renvoie (titre, image) du cadeau du jour, ou None si la page n'est pas à jour."""
+              reset = next_reset(now)
+              if game == "clashofclans":
+                  page.wait_for_selector('[data-claim-count^="coc-store-"]', state="attached", timeout=45000)
+                  found = page.eval_on_selector_all('[data-claim-count^="coc-store-"]', """(els, reset) => els.map(e => {
+                      const c = e.closest('.reward-card');
+                      const t = c && c.querySelector('[data-managed-countdown]');
+                      const h = c && c.querySelector('.reward-card-title');
+                      const img = c && c.querySelector('img.reward-card-art');
+                      if (!t || !h || Date.parse(t.dataset.managedCountdown) !== reset) return null;
+                      return [h.textContent.trim(), img ? img.src : null];
+                  }).filter(Boolean)""", int(reset.timestamp() * 1000))
+                  found = [f for f in found if "+" not in f[0]]
+              else:
+                  page.wait_for_selector("[data-sc-daily-gift]", state="attached", timeout=45000)
+                  found = page.eval_on_selector_all("[data-sc-daily-gift]", """(els, reset) => els.map(c => {
+                      const h = c.querySelector('.reward-card-title');
+                      const img = c.querySelector('[data-sc-daily-image], .bn-daily-main-art img.reward-card-art');
+                      if (!h || Number(c.dataset.storeDeadline) !== reset) return null;
+                      return [h.textContent.trim(), img ? img.src : null];
+                  }).filter(Boolean)""", int(reset.timestamp() * 1000))
+              print(f"--- {game} : ce que le robot voit --- {[f[0] for f in found]}")
+              if len({f[0] for f in found}) != 1:
+                  return None
+              return found[0]
+
+          def read(page, game, now=None):
+              now = now or dt.datetime.now(dt.timezone.utc)
+              page.goto(PAGES[game], wait_until="domcontentloaded", timeout=60000)
+              card = find_card(page, game, now)
+              if not card:
+                  return None
+              title, src = card
+              item = translate(game, title)
+              if src and ("icon" not in item or game == "hayday"):
+                  img = save_image(page, src, item["label"])
+                  if img:
+                      item["img"] = img
+              return item
 
           def diagnose(page, game):
               """Garde une photo et le code de la page pour comprendre un échec."""
@@ -134,10 +145,6 @@ jobs:
                   print(game, ": déjà ajouté à la main, je n'y touche pas")
                   return src
               label = "label:" + json.dumps(item["label"], ensure_ascii=False)
-              yest = next((r for r in rows if f'date:"{day - dt.timedelta(days=1)}"' in r), "")
-              if label in yest and now.hour < 10:
-                  print(game, ": identique à hier, sa page n'est peut-être pas à jour, je réessaie plus tard")
-                  return src
               icon = f'icon:"{item["icon"]}", ' if "icon" in item else ""
               img = f'img:"{item["img"]}", ' if "img" in item else ""
               line = f'{{ {today}, {icon}{img}{label}, auto:true }}'
