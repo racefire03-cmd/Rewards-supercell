@@ -1,10 +1,11 @@
 // Service worker : l'app fonctionne hors ligne avec la dernière version vue.
 // Réseau d'abord (les nouveautés arrivent vite), cache en secours.
-const CACHE = "rewards-v15";
+const CACHE = "rewards-v16";
 const PRECACHE = [
   "./",
   "index.html",
   "data.js",
+  "config.js",
   "manifest1.webmanifest",
   "icon1-192.png",
   "icon1-512.png",
@@ -154,7 +155,7 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || !req.url.startsWith("http") || req.url.includes("abacus.")) return;
+  if (req.method !== "GET" || !req.url.startsWith("http") || req.url.includes("firebase")) return;
   // Images : servies tout de suite depuis le cache, puis rafraîchies en arrière-plan
   if (req.destination === "image" && new URL(req.url).origin === location.origin) {
     e.respondWith(caches.open(CACHE).then(async c => {
