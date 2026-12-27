@@ -1,0 +1,168 @@
+name: Cadeaux du jour
+
+on:
+  schedule:
+    - cron: "7 8 * * *"
+    - cron: "37 8 * * *"
+    - cron: "17 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.63.0 && python -m playwright install --with-deps chromium
+      - name: Lire les cadeaux (avec l'accord de Chosen)
+        run: |
+          cat > /tmp/daily.py << 'FIN'
+          import datetime as dt, json, os, re, unicodedata
+          from playwright.sync_api import sync_playwright
+
+          PAGES = {
+              "brawlstars":   "https://brawlnetwork.com/rewards/",
+              "clashofclans": "https://brawlnetwork.com/coc-rewards/",
+              "hayday":       "https://brawlnetwork.com/hd-rewards/",
+          }
+          # (motif anglais, texte affiché, icône du site) — l'ordre compte
+          ITEMS = [
+              (r"power ?points?", "Points de pouvoir", {"brawlstars": "powerpoints"}),
+              (r"bling", "Bling", {"brawlstars": "bling"}),
+              (r"credits?", "Crédits", {"brawlstars": "credits"}),
+              (r"chaos ?drop", "Chaos Drop", {"brawlstars": "chaosdrop"}),
+              (r"starr ?drop", "Starr Drop", {"brawlstars": "starrdrop"}),
+              (r"coins?", "Pièces", {"brawlstars": "coins"}),
+              (r"dark elixir", "Élixir noir", {"clashofclans": "cocdark"}),
+              (r"elixir", "Élixir", {"clashofclans": "cocelixir"}),
+              (r"gold", "Or", {"clashofclans": "cocgold"}),
+              (r"gems?", "Gemmes", {"brawlstars": "gems", "clashofclans": "cocgems"}),
+          ]
+
+          def parse(game, texts):
+              for t in texts:
+                  for pat, fr, icons in ITEMS:
+                      if game not in icons:
+                          continue
+                      m = re.search(r"(?:(\d[\d,. ]*[kK]?)\s*[x×]?\s*)?\b" + pat + r"\b", t, re.I)
+                      if m:
+                          qty = (m.group(1) or "").strip()
+                          # or et élixir : la quantité dépend de l'hôtel de ville
+                          if icons[game] in ("cocgold", "cocelixir", "cocdark"):
+                              qty = ""
+                          return {"icon": icons[game], "label": (qty + "x " if qty else "") + fr}
+              for t in texts:  # autre objet écrit sous la forme « 2x Nom »
+                  m = re.match(r"^\s*(\d+)\s*[x×]\s*(\S.{1,60})$", t)
+                  if m:
+                      return {"label": m.group(1) + "x " + m.group(2).strip()}
+              return None
+
+          def read(page, game):
+              page.goto(PAGES[game], wait_until="domcontentloaded", timeout=60000)
+              h = page.locator("h1,h2,h3,h4").filter(has_text=re.compile(r"daily.*(reward|freebie|gift)", re.I)).first
+              h.wait_for(timeout=30000)
+              card = h.locator("xpath=ancestor::*[.//a[contains(@href,'store.supercell.com')]][1]")
+              for _ in range(30):
+                  if not re.search(r"loading|checking", card.inner_text(), re.I):
+                      break
+                  page.wait_for_timeout(1000)
+              text = card.inner_text()
+              alts = card.locator("img").evaluate_all("l => l.map(i => i.alt).filter(Boolean)")
+              print(f"--- {game} : ce que le robot voit ---\n{text}\nimages : {alts}")
+              if re.search(r"loading|checking", text, re.I):
+                  return None
+              item = parse(game, [x for x in text.split("\n") + alts if x.strip()])
+              if item and "icon" not in item:
+                  img = save_image(page, card, item["label"])
+                  if img:
+                      item["img"] = img
+              return item
+
+          def save_image(page, card, label):
+              """Objet sans icône sur le site : copie son image dans assets/items."""
+              found = card.locator("img").evaluate_all(
+                  "l => l.filter(i => i.naturalWidth >= 64 && !/logo|site-icons|freebie-calendar/i.test(i.src))"
+                  ".sort((a, b) => b.naturalWidth - a.naturalWidth).map(i => i.src)")
+              if not found:
+                  return None
+              r = page.request.get(found[0])
+              ext = {"image/png": "png", "image/webp": "webp", "image/jpeg": "jpg"}.get(r.headers.get("content-type", "").split(";")[0])
+              if not r.ok or not ext:
+                  return None
+              ascii_label = unicodedata.normalize("NFD", label).encode("ascii", "ignore").decode().lower()
+              path = "assets/items/auto-" + re.sub(r"[^a-z0-9]+", "-", ascii_label).strip("-") + "." + ext
+              os.makedirs("assets/items", exist_ok=True)
+              with open(path, "wb") as f:
+                  f.write(r.body())
+              return path
+
+          def rows_of(src, game):
+              at = src.index(game + ": [", src.index("const DAILY_LOG"))
+              start = at + len(game) + 3
+              end = src.index("]", start)
+              rows = [x.strip().rstrip(",") for x in src[start:end].splitlines() if x.strip()]
+              return start, end, rows
+
+          def update(src, game, item, now):
+              day = (now - dt.timedelta(hours=8)).date()
+              start, end, rows = rows_of(src, game)
+              today = f'date:"{day}"'
+              old = next((r for r in rows if today in r), None)
+              if old and "auto:true" not in old:
+                  print(game, ": déjà ajouté à la main, je n'y touche pas")
+                  return src
+              label = "label:" + json.dumps(item["label"], ensure_ascii=False)
+              yest = next((r for r in rows if f'date:"{day - dt.timedelta(days=1)}"' in r), "")
+              if label in yest and now.hour < 10:
+                  print(game, ": identique à hier, sa page n'est peut-être pas à jour, je réessaie plus tard")
+                  return src
+              icon = f'icon:"{item["icon"]}", ' if "icon" in item else ""
+              img = f'img:"{item["img"]}", ' if "img" in item else ""
+              line = f'{{ {today}, {icon}{img}{label}, auto:true }}'
+              if old == line:
+                  return src
+              eol = "\r\n" if "\r\n" in src else "\n"
+              rows = [line] + [r for r in rows if today not in r]
+              return src[:start] + eol + ("," + eol).join("    " + r for r in rows) + eol + "  " + src[end:]
+
+          if __name__ == "__main__":
+              path = os.environ.get("DATA", "data.js")
+              src = new = open(path, encoding="utf-8", newline="").read()
+              ok = 0
+              with sync_playwright() as p:
+                  page = p.chromium.launch().new_page(locale="en-US", timezone_id="UTC")
+                  for game in PAGES:
+                      try:
+                          item = read(page, game)
+                          if item:
+                              ok += 1
+                              print(game, "->", item["label"])
+                              new = update(new, game, item, dt.datetime.now(dt.timezone.utc))
+                          else:
+                              print(game, ": cadeau non reconnu, rien n'est changé")
+                      except Exception as e:
+                          print(game, ": échec :", str(e).split("\n")[0])
+              if new != src:
+                  open(path, "w", encoding="utf-8", newline="").write(new)
+              if not ok:
+                  raise SystemExit("Aucun cadeau lu : ouvre le journal ci-dessus.")
+          FIN
+          python /tmp/daily.py
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data.js
+          if [ -d assets/items ]; then git add assets/items; fi
+          git diff --cached --quiet && exit 0
+          git config user.name "robot-cadeaux"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Cadeaux du jour (auto)"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
