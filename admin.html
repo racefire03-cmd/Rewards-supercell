@@ -10,6 +10,18 @@ button{margin-top:14px;padding:11px 16px;border-radius:10px;border:0;background:
 pre{background:#171d38;border:1px solid #2c3562;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all}
 a{color:#7cb0ff}
 </style></head><body><main>
+<h1>⚡ Cadeau du jour en un geste</h1>
+<p>Choisis le jeu, touche le cadeau (ou écris-le), puis « Publier ». Le site se met à jour tout seul en 1 à 2 minutes.</p>
+<label>Jeu</label><select id="qg"><option value="brawlstars">Brawl Stars</option><option value="clashofclans">Clash of Clans</option><option value="hayday">Hay Day</option></select>
+<div id="chips"></div>
+<label>Texte affiché (ex : 50x Bling)</label><input id="ql">
+<button id="pub">Publier sur le site</button>
+<p id="st" role="status"></p>
+<details id="cfg"><summary>Clé GitHub (à coller une seule fois)</summary>
+<p>Sur GitHub : Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token. Repository access : <b>Only select repositories</b> › Rewards-supercell. Permissions : <b>Contents : Read and write</b>.</p>
+<p>La clé reste dans ce navigateur. Ne la mets jamais dans un fichier du dépôt et ne la partage pas.</p>
+<input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"><button id="forget">Oublier la clé</button></details>
+<hr style="border-color:#2c3562;margin:30px 0">
 <h1>➕ Ajouter une récompense</h1>
 <p>Remplis le formulaire, copie la ligne générée et colle-la dans la liste <code>REWARDS</code> de <code>data.js</code> (sur GitHub : ✏️ Edit, puis Commit).</p>
 <label>Jeu</label><select id="game"></select>
@@ -59,4 +71,57 @@ $("dgo").onclick=()=>{
   $("dout").hidden=false;$("dcp").hidden=false;
 };
 $("dcp").onclick=()=>navigator.clipboard.writeText($("dout").textContent).then(()=>$("dcp").textContent="Copié ✓");
+
+// ---- Publication directe du cadeau du jour ----
+const API="https://api.github.com/repos/racefire03-cmd/Rewards-supercell/contents/data.js";
+const store={get:()=>{try{return localStorage.getItem("ghToken")||""}catch(e){return ""}},set:v=>{try{v?localStorage.setItem("ghToken",v):localStorage.removeItem("ghToken")}catch(e){}}};
+$("tok").value=store.get(); $("cfg").open=!store.get();
+$("tok").onchange=()=>store.set($("tok").value.trim());
+$("forget").onclick=()=>{store.set("");$("tok").value="";$("st").textContent="Clé oubliée."};
+let pick=null;
+function chips(){
+  $("chips").replaceChildren();pick=null;$("ql").value="";
+  const seen=new Set();
+  (DAILY_LOG[$("qg").value]||[]).forEach(e=>{
+    if(seen.has(e.label))return;seen.add(e.label);
+    const b=document.createElement("button");b.textContent=e.label;b.style.marginRight="8px";
+    b.onclick=()=>{pick=e;$("ql").value=e.label};
+    $("chips").append(b);
+  });
+}
+$("qg").onchange=chips;chips();
+const storeToday=()=>new Date(Date.now()-((SITE.resetHour!=null?SITE.resetHour:8)*36e5)).toISOString().slice(0,10);
+// insère la ligne en haut de la liste du jeu, ou remplace celle du même jour
+function addLine(src,game,date,line){
+  const eol=src.includes("\r\n")?"\r\n":"\n";
+  const log=src.indexOf("const DAILY_LOG");
+  const head=game+": [";
+  const at=log<0?-1:src.indexOf(head,log);
+  if(at<0)throw new Error("liste du jeu introuvable dans data.js");
+  const start=at+head.length, end=src.indexOf("]",start);
+  const rows=src.slice(start,end).split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.includes('date:"'+date+'"'));
+  const all=[line,...rows].map(x=>"    "+x.replace(/,$/,""));
+  return src.slice(0,start)+eol+all.join(","+eol)+eol+"  "+src.slice(end);
+}
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const enc=s=>{let o="";new TextEncoder().encode(s).forEach(c=>o+=String.fromCharCode(c));return btoa(o)};
+$("pub").onclick=async()=>{
+  const game=$("qg").value,label=$("ql").value.trim(),token=$("tok").value.trim();
+  if(!label){$("st").textContent="Choisis ou écris le cadeau.";return}
+  if(!token){$("st").textContent="Colle d'abord ta clé GitHub.";$("cfg").open=true;return}
+  store.set(token);$("pub").disabled=true;$("st").textContent="Publication…";
+  try{
+    const H={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+    const r=await fetch(API,{headers:H,cache:"no-store"});
+    if(!r.ok)throw new Error("lecture refusée ("+r.status+"), vérifie la clé");
+    const f=await r.json(),date=storeToday();
+    const same=pick&&pick.label===label?pick:null;
+    const icon=same?same.icon:iconFor(label,game), img=same&&same.img;
+    const line='{ date:"'+date+'", '+(img?'img:'+JSON.stringify(img)+', ':icon?'icon:"'+icon+'", ':'')+'label:'+JSON.stringify(label)+' }';
+    const w=await fetch(API,{method:"PUT",headers:H,body:JSON.stringify({message:"Cadeau du jour "+game+" "+date,sha:f.sha,content:enc(addLine(dec(f.content),game,date,line))})});
+    if(!w.ok)throw new Error("écriture refusée ("+w.status+"), la clé doit avoir Contents : Read and write");
+    $("st").textContent="✓ Publié : "+label+". Visible dans 1 à 2 minutes.";
+  }catch(e){$("st").textContent="Échec : "+e.message}
+  $("pub").disabled=false;
+};
 </script></body></html>
