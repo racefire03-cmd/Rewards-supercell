@@ -1,0 +1,144 @@
+name: Nouveautes Chosen
+
+on:
+  workflow_dispatch:
+    inputs:
+      essai:
+        description: "Essai : affiche la liste sans rien ajouter"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.63.0 && python -m playwright install --with-deps chromium
+      - name: Lire les nouveautés (avec l'accord de Chosen)
+        env:
+          ESSAI: ${{ github.event_name == 'workflow_dispatch' && inputs.essai }}
+        run: |
+          cat > /tmp/nouv.py << 'FIN'
+          import datetime as dt, json, os, re, unicodedata
+          from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+          from playwright.sync_api import sync_playwright
+
+          PAGES = {"brawlstars": "rewards", "clashroyale": "cr-rewards", "clashofclans": "coc-rewards", "hayday": "hd-rewards"}
+          HOSTS = {"link.brawlstars.com", "link.clashroyale.com", "link.clashofclans.com", "link.haydaygame.com", "store.supercell.com"}
+          CATS = [("emote", "emotes"), ("banner", "banners"), ("chest", "coffres"), (r"\bpin\b", "pins"), ("spray", "sprays"), ("icon", "icones"), ("gold|elixir|gems|coins|bling|points|credits", "ressources")]
+
+          def clean(url):
+              """Retire le code créateur ; None si le lien n'est pas un lien officiel attendu."""
+              u = urlsplit(url)
+              if u.scheme != "https" or u.netloc not in HOSTS:
+                  return None
+              q = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=True) if k.lower() not in ("boost", "creator")]
+              out = urlunsplit((u.scheme, u.netloc, u.path, urlencode(q), ""))
+              return None if "chosen" in out.lower() else out
+
+          def code_of(url):
+              m = re.search(r"(?:code=|storeCode=|/voucher/)([A-Za-z0-9-]{6,})", url)
+              return m.group(1) if m else None
+
+          def cards(page):
+              return page.eval_on_selector_all(".reward-card", """l => l.map(c => {
+                  if (c.querySelector('[data-sc-daily-gift], .bn-daily-stage') || c.matches('[data-sc-daily-gift]')) return null;
+                  const h = c.querySelector('.reward-card-title');
+                  const a = [...c.querySelectorAll('a[href]')].map(x => x.href).find(x => /link\\.|store\\.supercell/.test(x));
+                  const t = c.querySelector('[data-managed-countdown]');
+                  const i = c.querySelector('img.reward-card-art');
+                  return h && a ? {title: h.textContent.trim(), url: a, end: t && t.dataset.managedCountdown, img: i && i.src} : null;
+              }).filter(Boolean)""")
+
+          def image(page, src, title):
+              if not src:
+                  return None
+              r = page.request.get(src)
+              ext = {"image/png": "png", "image/webp": "webp", "image/jpeg": "jpg"}.get(r.headers.get("content-type", "").split(";")[0])
+              if not r.ok or not ext:
+                  return None
+              name = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", title).encode("ascii", "ignore").decode().lower()).strip("-")[:60]
+              path = f"assets/items/auto-{name}.{ext}"
+              os.makedirs("assets/items", exist_ok=True)
+              with open(path, "wb") as f:
+                  f.write(r.body())
+              return path
+
+          def entry(game, c, url, now):
+              """Ligne prête pour data.js, sans image ; None si expirée ou quotidienne."""
+              end = None
+              if c["end"]:
+                  e = dt.datetime.fromisoformat(c["end"].replace("Z", "+00:00"))
+                  daily = e - now <= dt.timedelta(days=1) and e.hour == 8 and "store.supercell" in url
+                  if e <= now or daily:
+                      return None
+                  end = e.astimezone(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
+              cat = next((k for p, k in CATS if re.search(p, c["title"], re.I)), "autre")
+              o = {"game": game, "cat": cat, "title": c["title"], "url": url, "added": str(now.date()), "expires": end, "qr": True, "auto": True}
+              o["limited" if end else "permanent"] = True
+              return o
+
+          def known(src, o):
+              code = code_of(o["url"])
+              if code:
+                  return code in src
+              if f'title:{json.dumps(o["title"], ensure_ascii=False)}' in src or f'"title": {json.dumps(o["title"], ensure_ascii=False)}' in src:
+                  return True
+              # offre du Store sans code : déjà là si une ligne du même jeu finit à la même heure
+              return not o["expires"] or any(f'"{o["game"]}"' in b and o["expires"] in b for b in re.split(r"\n\s*\{", src))
+
+          if __name__ == "__main__":
+              dry = os.environ.get("ESSAI", "true") == "true"
+              src = open("data.js", encoding="utf-8", newline="").read()
+              now = dt.datetime.now(dt.timezone.utc)
+              new = []
+              with sync_playwright() as p:
+                  page = p.chromium.launch().new_page(locale="en-US", timezone_id="UTC")
+                  for game, slug in PAGES.items():
+                      try:
+                          page.goto(f"https://brawlnetwork.com/{slug}/", wait_until="domcontentloaded", timeout=60000)
+                          page.wait_for_selector(".reward-card-title", state="attached", timeout=45000)
+                          page.wait_for_timeout(5000)
+                          found, added = cards(page), 0
+                          for c in found:
+                              url = clean(c["url"])
+                              o = url and entry(game, c, url, now)
+                              if not o or added >= 15 or known(src + "".join(json.dumps(x, ensure_ascii=False) for x in new), o):
+                                  continue
+                              print(f"NOUVEAU {game} : {o['title']} | {o['url']} | fin : {o['expires'] or 'aucune'}")
+                              if not dry:
+                                  img = image(page, c["img"], o["title"])
+                                  if img:
+                                      o["img"] = img
+                              new.append(o)
+                              added += 1
+                          print(f"{game} : {len(found)} récompenses lues, {added} nouvelles")
+                      except Exception as e:
+                          print(game, ": échec :", str(e).split("\n")[0])
+              if new and not dry:
+                  eol = "\r\n" if "\r\n" in src else "\n"
+                  at = src.index("[", src.index("REWARDS")) + 1
+                  block = "".join(eol + "  " + json.dumps(o, ensure_ascii=False) + "," for o in new)
+                  open("data.js", "w", encoding="utf-8", newline="").write(src[:at] + block + src[at:])
+              print(f"{len(new)} nouveauté(s)" + (" (essai : rien n'a été modifié)" if dry else " ajoutée(s)"))
+          FIN
+          python /tmp/nouv.py
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data.js
+          if [ -d assets/items ]; then git add assets/items; fi
+          git diff --cached --quiet && exit 0
+          git config user.name "robot-nouveautes"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Nouveautés (auto)"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
