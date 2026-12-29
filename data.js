@@ -343,6 +343,7 @@ const DAILY_LOG = {
     { date:"2026-12-18", icon:"bling", label:"150x Bling" }
   ],
   clashofclans: [
+    { date:"2026-12-29", icon:"cocgold", label:"Or", auto:true },
     { date:"2026-12-28", icon:"cocelixir", label:"Élixir", auto:true },
     { date:"2026-12-27", icon:"cocgems", label:"5x Gemmes" },
     { date:"2026-12-24", icon:"cocelixir", label:"Élixir" },
