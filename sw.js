@@ -1,11 +1,12 @@
 // Service worker : l'app fonctionne hors ligne avec la dernière version vue.
 // Réseau d'abord (les nouveautés arrivent vite), cache en secours.
-const CACHE = "rewards-v17";
+const CACHE = "rewards-v18";
 const PRECACHE = [
   "./",
   "index.html",
   "data.js",
   "config.js",
+  "music.js",
   "lang.js",
   "manifest1.webmanifest",
   "icon1-192.png",
