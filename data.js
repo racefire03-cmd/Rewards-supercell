@@ -334,6 +334,7 @@ const GAME_ICONS = { clashofclans: { coins: "cocgold", gems: "cocgems" }, hayday
 // ============================================================
 const DAILY_LOG = {
   brawlstars: [
+    { date:"2026-12-29", icon:"chaosdrop", label:"1x Chaos Drop", auto:true },
     { date:"2026-12-28", icon:"coins", label:"100x Pièces", auto:true },
     { date:"2026-12-27", icon:"powerpoints", label:"100x Points de pouvoir" },
     { date:"2026-12-26", icon:"bling", label:"150x Bling" },
