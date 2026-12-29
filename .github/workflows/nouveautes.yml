@@ -22,13 +22,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install playwright==1.63.0 && python -m playwright install --with-deps chromium
+      - run: pip install playwright==1.63.0 pillow && python -m playwright install --with-deps chromium
       - name: Lire les nouveautés (avec l'accord de Chosen)
         env:
           ESSAI: ${{ github.event_name == 'workflow_dispatch' && inputs.essai }}
         run: |
           cat > /tmp/nouv.py << 'FIN'
-          import datetime as dt, json, os, re, unicodedata
+          import datetime as dt, io, json, os, re, unicodedata
+          from PIL import Image
           from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
           from playwright.sync_api import sync_playwright
 
@@ -60,12 +61,39 @@ jobs:
                   return h && a ? {id: n && n.dataset.claimCount, title: h.textContent.trim(), url: a, end: t && t.dataset.managedCountdown, img: i && i.src} : null;
               }).filter(Boolean)""")
 
+          def norm(title):
+              t = unicodedata.normalize("NFD", title).encode("ascii", "ignore").decode().lower()
+              return re.sub(r"[^a-z0-9]+", "", re.sub(r"^\s*1\s*x\s+", "", t))
+
+          def same_name_and_day(src, o):
+              """Même jeu, même nom et même jour de fin : jamais en double."""
+              name, day = norm(o["title"]), (o["expires"] or "")[:10]
+              for line in src.splitlines():
+                  t = re.search(r'title"?\s*:\s*"((?:[^"\\]|\\.)*)"', line)
+                  if not t or o["game"] not in line:
+                      continue
+                  end = re.search(r'expires"?\s*:\s*(?:"([^"]*)"|null)', line)
+                  block = line if end else src[src.index(line):].split("\n  {")[0]
+                  end = end or re.search(r'expires"?\s*:\s*(?:"([^"]*)"|null)', block)
+                  if name and name in norm(t[1]) and ((end and end[1]) or "")[:10] == day:
+                      return True
+              return False
+
+          def is_qr(data):
+              """Image de QR code : presque que du noir et du blanc."""
+              im = Image.open(io.BytesIO(data)).convert("RGBA")
+              bg = Image.new("RGBA", im.size, (128, 128, 128, 255))
+              bg.alpha_composite(im)
+              im = bg.convert("L").resize((200, 200), Image.NEAREST)
+              h = im.histogram()
+              return sum(h[:40]) > 8000 and sum(h[:40]) + sum(h[216:]) > 28000
+
           def image(page, src, title):
               if not src:
                   return None
               r = page.request.get(src)
               ext = {"image/png": "png", "image/webp": "webp", "image/jpeg": "jpg"}.get(r.headers.get("content-type", "").split(";")[0])
-              if not r.ok or not ext:
+              if not r.ok or not ext or is_qr(r.body()):
                   return None
               name = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", title).encode("ascii", "ignore").decode().lower()).strip("-")[:60]
               path = f"assets/items/auto-{name}.{ext}"
@@ -125,6 +153,11 @@ jobs:
                               o = url and entry(game, c, url, now)
                               if not o:
                                   continue
+                              # les boîtes de brawler sont ajoutées à la main (liens personnels)
+                              if game == "brawlstars" and re.search(r"box|bo[iî]te", o["title"], re.I):
+                                  continue
+                              if same_name_and_day(src + "".join("\n  " + json.dumps(x, ensure_ascii=False) for x in new), o):
+                                  continue
                               key = "|".join([game, c["id"] or o["title"], game, o["expires"] or ""])
                               if added >= 15:
                                   continue
@@ -134,8 +167,9 @@ jobs:
                               print(f"NOUVEAU {game} : {o['title']} | {o['url']} | fin : {o['expires'] or 'aucune'}")
                               if not dry:
                                   img = image(page, c["img"], o["title"])
-                                  if img:
-                                      o["img"] = img
+                                  default = f'assets/items/cat-{ {"brawlstars": "", "clashroyale": "cr-", "clashofclans": "coc-", "hayday": "hd-"}[game]}{o["cat"]}.png'
+                                  if img or os.path.exists(default):
+                                      o["img"] = img or default
                               new.append(o)
                               added += 1
                           print(f"{game} : {len(found)} récompenses lues, {added} nouvelles")
