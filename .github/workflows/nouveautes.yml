@@ -1,6 +1,8 @@
 name: Nouveautes Chosen
 
 on:
+  schedule:
+    - cron: "52 9,13,19 * * *"
   workflow_dispatch:
     inputs:
       essai:
@@ -54,7 +56,8 @@ jobs:
                   const a = [...c.querySelectorAll('a[href]')].map(x => x.href).find(x => /link\\.|store\\.supercell/.test(x));
                   const t = c.querySelector('[data-managed-countdown]');
                   const i = c.querySelector('img.reward-card-art');
-                  return h && a ? {title: h.textContent.trim(), url: a, end: t && t.dataset.managedCountdown, img: i && i.src} : null;
+                  const n = c.querySelector('[data-claim-count]');
+                  return h && a ? {id: n && n.dataset.claimCount, title: h.textContent.trim(), url: a, end: t && t.dataset.managedCountdown, img: i && i.src} : null;
               }).filter(Boolean)""")
 
           def image(page, src, title):
@@ -85,20 +88,30 @@ jobs:
               o["limited" if end else "permanent"] = True
               return o
 
-          def known(src, o):
+          def known(src, o, key, seen, used):
               code = code_of(o["url"])
               if code:
                   return code in src
-              if f'title:{json.dumps(o["title"], ensure_ascii=False)}' in src or f'"title": {json.dumps(o["title"], ensure_ascii=False)}' in src:
+              title = json.dumps(o["title"], ensure_ascii=False)
+              if key in seen or f"title:{title}" in src or f'"title": {title}' in src:
                   return True
-              # offre du Store sans code : déjà là si une ligne du même jeu finit à la même heure
-              return not o["expires"] or any(f'"{o["game"]}"' in b and o["expires"] in b for b in re.split(r"\n\s*\{", src))
+              if not o["expires"]:
+                  # sans date de fin : on n'ajoute que ce qui apparaît après le premier passage
+                  return not seen
+              # plusieurs offres peuvent finir à la même heure : on compte les places déjà prises sur ton site
+              slot = o["game"] + "|" + o["expires"]
+              here = sum(1 for b in re.split(r"\n\s*\{(?=\s*\"?game)", src)
+                         if f'"{o["game"]}"' in b and f'"{o["expires"]}"' in b and "store.supercell" in b)
+              old = sum(1 for k in seen if k.endswith("|" + slot))
+              used[slot] = used.get(slot, 0) + 1
+              return used[slot] <= here - old
 
           if __name__ == "__main__":
               dry = os.environ.get("ESSAI", "true") == "true"
               src = open("data.js", encoding="utf-8", newline="").read()
               now = dt.datetime.now(dt.timezone.utc)
-              new = []
+              new, used, marks = [], {}, set()
+              seen = set(json.load(open("chosen-vus.json", encoding="utf-8"))) if os.path.exists("chosen-vus.json") else set()
               with sync_playwright() as p:
                   page = p.chromium.launch().new_page(locale="en-US", timezone_id="UTC")
                   for game, slug in PAGES.items():
@@ -110,7 +123,13 @@ jobs:
                           for c in found:
                               url = clean(c["url"])
                               o = url and entry(game, c, url, now)
-                              if not o or added >= 15 or known(src + "".join(json.dumps(x, ensure_ascii=False) for x in new), o):
+                              if not o:
+                                  continue
+                              key = "|".join([game, c["id"] or o["title"], game, o["expires"] or ""])
+                              if added >= 15:
+                                  continue
+                              marks.add(key)
+                              if known(src + "".join("\n  " + json.dumps(x, ensure_ascii=False) for x in new), o, key, seen, used):
                                   continue
                               print(f"NOUVEAU {game} : {o['title']} | {o['url']} | fin : {o['expires'] or 'aucune'}")
                               if not dry:
@@ -127,6 +146,9 @@ jobs:
                   at = src.index("[", src.index("REWARDS")) + 1
                   block = "".join(eol + "  " + json.dumps(o, ensure_ascii=False) + "," for o in new)
                   open("data.js", "w", encoding="utf-8", newline="").write(src[:at] + block + src[at:])
+              if not dry:
+                  with open("chosen-vus.json", "w", encoding="utf-8") as f:
+                      json.dump(sorted(seen | marks), f, indent=0)
               print(f"{len(new)} nouveauté(s)" + (" (essai : rien n'a été modifié)" if dry else " ajoutée(s)"))
           FIN
           python /tmp/nouv.py
@@ -134,11 +156,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add data.js
+          git add data.js chosen-vus.json
           if [ -d assets/items ]; then git add assets/items; fi
           git diff --cached --quiet && exit 0
           git config user.name "robot-nouveautes"
           git config user.email "actions@users.noreply.github.com"
           git commit -m "Nouveautés (auto)"
+          git pull --rebase
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
