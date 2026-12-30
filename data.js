@@ -336,6 +336,7 @@ const GAME_ICONS = { clashofclans: { coins: "cocgold", gems: "cocgems" }, hayday
 // ============================================================
 const DAILY_LOG = {
   brawlstars: [
+    { date:"2026-12-30", icon:"credits", label:"75x Crédits", auto:true },
     { date:"2026-12-29", icon:"chaosdrop", label:"1x Chaos Drop", auto:true },
     { date:"2026-12-28", icon:"coins", label:"100x Pièces", auto:true },
     { date:"2026-12-27", icon:"powerpoints", label:"100x Points de pouvoir" },
@@ -346,6 +347,7 @@ const DAILY_LOG = {
     { date:"2026-12-18", icon:"bling", label:"150x Bling" }
   ],
   clashofclans: [
+    { date:"2026-12-30", icon:"cocelixir", label:"Élixir", auto:true },
     { date:"2026-12-29", icon:"cocgold", label:"Or", auto:true },
     { date:"2026-12-28", icon:"cocelixir", label:"Élixir", auto:true },
     { date:"2026-12-27", icon:"cocgems", label:"5x Gemmes" },
@@ -353,6 +355,7 @@ const DAILY_LOG = {
     { date:"2026-12-20", icon:"cocgems", label:"5x Gemmes" }
   ],
   hayday: [
+    { date:"2026-12-30", img:"assets/items/auto-1x-duct-tape.png", label:"1x Duct Tape", auto:true },
     { date:"2026-12-27", img:"assets/items/hd-snowy-hedge.png", label:"2x Haie enneigée" },
     { date:"2026-12-20", icon:"hdnail", label:"1x Clou" }
   ]
