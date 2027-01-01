@@ -66,6 +66,9 @@ const CATS = {
 //  dans l'archive « Expirées ».
 // ============================================================
 const REWARDS = [
+  {"game": "clashroyale", "cat": "ressources", "title": "50000x Gold", "url": "https://store.supercell.com/clashroyale", "added": "2027-01-01", "expires": "2027-01-08 08:00", "qr": true, "auto": true, "limited": true, "img": "assets/items/cat-cr-ressources.png"},
+  {"game": "hayday", "cat": "autre", "title": "Gift Stack Santa", "url": "https://store.supercell.com/hayday?storeCode=XOIPLHRT5CT4", "added": "2027-01-01", "expires": null, "qr": true, "auto": true, "permanent": true, "img": "assets/items/cat-hd-autre.png"},
+  {"game": "hayday", "cat": "autre", "title": "Winter Willow Decoration", "url": "https://link.haydaygame.com/en/?action=voucher&code=d5f2f060-e2cb-4200-b86e-fe427bf5f093", "added": "2027-01-01", "expires": null, "qr": true, "auto": true, "permanent": true, "img": "assets/items/cat-hd-autre.png"},
   {"game": "clashofclans", "cat": "autre", "title": "1x Card Pack + 1x Clan Castle Slice", "url": "https://store.supercell.com/clashofclans", "added": "2027-01-01", "expires": "2027-02-01 08:00", "qr": true, "auto": true, "limited": true, "img": "assets/items/auto-1x-card-pack-1x-clan-castle-slice.png"},
   {"game": "clashofclans", "cat": "autre", "title": "1x Resource Potion", "url": "https://store.supercell.com/clashofclans", "added": "2027-01-01", "expires": "2027-02-01 08:00", "qr": true, "auto": true, "limited": true},
   {"game": "hayday", "cat": "autre", "title": "5x Diamonds", "url": "https://store.supercell.com/hayday", "added": "2027-01-01", "expires": "2027-02-01 08:00", "qr": true, "auto": true, "limited": true, "img": "assets/items/cat-hd-autre.png"},
