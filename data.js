@@ -348,6 +348,7 @@ const DAILY_LOG = {
     { date:"2026-12-18", icon:"bling", label:"150x Bling" }
   ],
   clashofclans: [
+    { date:"2027-01-01", icon:"cocelixir", label:"Élixir", auto:true },
     { date:"2026-12-31", icon:"cocgold", label:"Or", auto:true },
     { date:"2026-12-30", icon:"cocelixir", label:"Élixir", auto:true },
     { date:"2026-12-29", icon:"cocgold", label:"Or", auto:true },
@@ -357,6 +358,7 @@ const DAILY_LOG = {
     { date:"2026-12-20", icon:"cocgems", label:"5x Gemmes" }
   ],
   hayday: [
+    { date:"2027-01-01", img:"assets/items/auto-5x-diamonds.png", label:"5x Diamonds", auto:true },
     { date:"2026-12-30", img:"assets/items/auto-1x-duct-tape.png", label:"1x Duct Tape", auto:true },
     { date:"2026-12-27", img:"assets/items/hd-snowy-hedge.png", label:"2x Haie enneigée" },
     { date:"2026-12-20", icon:"hdnail", label:"1x Clou" }
