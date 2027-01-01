@@ -15,7 +15,7 @@
   const current = () => T[location.hash.slice(1)] ? location.hash.slice(1) : "brawlstars";
   let on = false;
   try { on = localStorage.getItem("music") === "1"; } catch (e) {}
-  let ctx, timer, audio, step = 0;
+  let ctx, timer, step = 0;
 
   let out, noise;
   function note(midi, t, dur, wave, vol) {
@@ -61,36 +61,51 @@
       }
     }, 60);
   }
+  let playing = false;
   function stop() {
     clearInterval(timer);
     if (out) { out.disconnect(); out = null; }
-    if (audio) { audio.pause(); audio = null; }
+    playing = false; paint();
   }
+  // doit être appelée pendant un toucher / clic (exigence des téléphones)
   function play() {
     stop();
-    if (!on || document.hidden) return;
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    // iPhone / iPad : jouer même si le bouton silencieux est activé
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    ctx = ctx || new AC();
     ctx.resume();
-    const game = current();
-    const a = audio = new Audio("assets/music/" + game + ".mp3");
-    a.loop = true; a.volume = .35;
-    // pas de fichier personnel : on joue la boucle générée
-    a.play().catch(err => { if (audio === a && err.name !== "NotAllowedError") { audio = null; clearInterval(timer); synth(game); } });
+    const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0);
+    synth(current());
+    playing = true; paint();
   }
 
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "musicbtn notranslate";
-  const paint = () => { btn.textContent = on ? "🔊" : "🔇"; btn.setAttribute("aria-label", on ? "Couper la musique" : "Activer la musique"); btn.title = btn.getAttribute("aria-label"); };
+  function paint() {
+    btn.textContent = playing ? "🔊" : "🔇";
+    btn.title = playing ? "Couper la musique" : "Activer la musique";
+    btn.setAttribute("aria-label", btn.title);
+  }
+  const save = v => { try { localStorage.setItem("music", v); } catch (e) {} };
+  // le bouton suit ce qu'on entend vraiment : muet = un toucher lance le son
   btn.onclick = e => {
-    e.stopPropagation(); on = !on;
-    try { localStorage.setItem("music", on ? "1" : "0"); } catch (x) {}
-    paint(); play();
+    e.stopPropagation();
+    if (playing) { on = false; save("0"); stop(); } else { on = true; save("1"); play(); }
   };
   const css = document.createElement("style");
-  css.textContent = ".musicbtn{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;width:48px;height:48px;border-radius:50%;border:2px solid #4640b0;background:#201c5a;font-size:1.3rem;cursor:pointer}";
+  css.textContent = ".musicbtn{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;width:48px;height:48px;border-radius:50%;border:2px solid #4640b0;background:#201c5a;font-size:1.3rem;cursor:pointer;touch-action:manipulation}";
   document.head.append(css); paint(); document.body.append(btn);
-  addEventListener("hashchange", play);
-  document.addEventListener("visibilitychange", play);
-  // le navigateur n'autorise le son qu'après un premier geste
-  addEventListener("pointerdown", e => { if (on && e.target !== btn) play(); }, { once: true });
+  addEventListener("hashchange", () => { if (playing) play(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx || !playing) return;
+    document.hidden ? ctx.suspend() : ctx.resume();
+  });
+  // musique choisie lors d'une visite précédente : elle reprend au premier toucher ailleurs
+  const first = e => {
+    removeEventListener("click", first, true);
+    if (on && !playing && e.target !== btn) play();
+  };
+  addEventListener("click", first, true);
 })();
