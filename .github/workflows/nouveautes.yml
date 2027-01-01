@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install playwright==1.63.0 pillow && python -m playwright install --with-deps chromium
+      - run: pip install playwright==1.63.0 pillow deep-translator==1.11.4 && python -m playwright install --with-deps chromium
       - name: Lire les nouveautés (avec l'accord de Chosen)
         env:
           ESSAI: ${{ github.event_name == 'workflow_dispatch' && inputs.essai }}
@@ -60,6 +60,52 @@ jobs:
                   const n = c.querySelector('[data-claim-count]');
                   return h && a ? {id: n && n.dataset.claimCount, title: h.textContent.trim(), url: a, end: t && t.dataset.managedCountdown, img: i && i.src} : null;
               }).filter(Boolean)""")
+
+          # noms connus : toujours traduits pareil (ordre : les plus longs d'abord)
+          FR = {"resource potion": "Potion de ressources", "clan castle slice": "Part de gâteau château de clan",
+                "card pack": "Paquet de cartes", "magic lucky chest": "Coffre magique chanceux", "magic chest": "Coffre magique",
+                "power points": "Points de pouvoir", "dark elixir": "Élixir noir", "snowy hedge": "Haie enneigée",
+                "duct tape": "Ruban adhésif", "builder potion": "Potion d'ouvrier", "study soup": "Soupe studieuse",
+                "diamonds": "Diamants", "diamond": "Diamant", "credits": "Crédits", "coins": "Pièces", "gems": "Gemmes",
+                "gold": "Or", "elixir": "Élixir", "nails": "Clous", "nail": "Clou"}
+          IMAGES = {"1x Potion de ressources": "assets/items/coc-potion.png"}
+
+          def fr(title):
+              parts = []
+              for part in title.split(" + "):
+                  m = re.match(r"^\s*((?:\d[\d,. ]*[kKmM]?\s*[x×])?)\s*(.*?)\s*$", part)
+                  qty, name = m[1].strip(), m[2]
+                  low = name.lower()
+                  if low in FR:
+                      name = FR[low]
+                  elif name in FR.values():
+                      pass
+                  elif re.search(r"\b(emote|pin|spray|icon|banner|chest|box|pack|potion|decoration)s?\b", low):
+                      try:
+                          from deep_translator import GoogleTranslator
+                          name = GoogleTranslator(source="en", target="fr").translate(name) or name
+                      except Exception as e:
+                          print("traduction impossible :", name, str(e)[:80])
+                  parts.append((qty + " " + name).strip())
+              return " + ".join(parts)
+
+          def francais(src):
+              """Traduit ce que les robots ont ajouté (les lignes écrites à la main ne changent pas)."""
+              out = []
+              for line in src.split("\n"):
+                  body, end = line.rstrip("\r"), "\r" if line.endswith("\r") else ""
+                  t = body.strip()
+                  if t.startswith('{"game"') and '"auto": true' in t:
+                      o = json.loads(t.rstrip(","))
+                      if re.search(r"[A-Za-z]", o["title"]):
+                          o["title"] = fr(o["title"])
+                      if o["title"] in IMAGES:
+                          o["img"] = IMAGES[o["title"]]
+                      body = "  " + json.dumps(o, ensure_ascii=False) + ","
+                  elif "auto:true" in t and "label:" in t:
+                      body = re.sub(r'label:"([^"\\]*)"', lambda m: "label:" + json.dumps(fr(m[1]), ensure_ascii=False), body)
+                  out.append(body + end)
+              return "\n".join(out)
 
           def norm(title):
               t = unicodedata.normalize("NFD", title).encode("ascii", "ignore").decode().lower()
@@ -137,6 +183,7 @@ jobs:
           if __name__ == "__main__":
               dry = os.environ.get("ESSAI", "true") == "true"
               src = open("data.js", encoding="utf-8", newline="").read()
+              before, src = src, francais(src)
               now = dt.datetime.now(dt.timezone.utc)
               new, used, marks = [], {}, set()
               seen = set(json.load(open("chosen-vus.json", encoding="utf-8"))) if os.path.exists("chosen-vus.json") else set()
@@ -153,6 +200,7 @@ jobs:
                               o = url and entry(game, c, url, now)
                               if not o:
                                   continue
+                              o["title"] = fr(o["title"])
                               # les boîtes de brawler sont ajoutées à la main (liens personnels)
                               if game == "brawlstars" and re.search(r"box|bo[iî]te", o["title"], re.I):
                                   continue
@@ -168,14 +216,16 @@ jobs:
                               if not dry:
                                   img = image(page, c["img"], o["title"])
                                   default = f'assets/items/cat-{ {"brawlstars": "", "clashroyale": "cr-", "clashofclans": "coc-", "hayday": "hd-"}[game]}{o["cat"]}.png'
-                                  if img or os.path.exists(default):
+                                  if o["title"] in IMAGES:
+                                      o["img"] = IMAGES[o["title"]]
+                                  elif img or os.path.exists(default):
                                       o["img"] = img or default
                               new.append(o)
                               added += 1
                           print(f"{game} : {len(found)} récompenses lues, {added} nouvelles")
                       except Exception as e:
                           print(game, ": échec :", str(e).split("\n")[0])
-              if new and not dry:
+              if (new or src != before) and not dry:
                   eol = "\r\n" if "\r\n" in src else "\n"
                   at = src.index("[", src.index("REWARDS")) + 1
                   block = "".join(eol + "  " + json.dumps(o, ensure_ascii=False) + "," for o in new)
